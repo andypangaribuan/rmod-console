@@ -42,8 +42,8 @@ function main {
   [[ -z "$selected" ]] && return 0
 
   case "$selected" in
-    check) __run_devbox sh -c 'cargo check && cargo clippy --all-targets -- -D warnings && cargo fmt --check' ;;
-    test)  __run_devbox cargo test -q -- --test-threads=1 ;;
+    check) __run_devbox sh -c 'cargo check --all-features && cargo clippy --all-targets -- -D warnings && cargo clippy --all-targets --all-features -- -D warnings && cargo clippy --all-targets --no-default-features -- -D warnings && cargo fmt --check' ;;
+    test)  __run_devbox sh -c 'cargo test --all-features -q -- --test-threads=1 && cargo test --no-default-features -q -- --test-threads=1' ;;
     spell) spell-rs ;;
     clean) __run_devbox cargo clean ;;
     rmd)   rm -rf .cargo .devbox .rustup debug target test-debug ;;
@@ -161,12 +161,14 @@ function __set_cargo_version {
 }
 
 function __sync_readme_tag {
-  local new_ver="$1" tmp
-  [[ -f README.md ]] || return 0
-  if grep -qE 'rmod-console", tag = "v[0-9]+\.[0-9]+\.[0-9]+"' README.md; then
-    tmp=$(mktemp)
-    sed -E "s|(rmod-console\", tag = \"v)[0-9]+\.[0-9]+\.[0-9]+(\")|\\1${new_ver}\\2|g" README.md > "$tmp" && mv "$tmp" README.md
-  fi
+  local new_ver="$1" file tmp
+  for file in README.md docs/GUIDE.md; do
+    [[ -f "$file" ]] || continue
+    if grep -qE 'rmod-console", tag = "v[0-9]+\.[0-9]+\.[0-9]+"' "$file"; then
+      tmp=$(mktemp)
+      sed -E "s|(rmod-console\", tag = \"v)[0-9]+\.[0-9]+\.[0-9]+(\")|\\1${new_ver}\\2|g" "$file" > "$tmp" && mv "$tmp" "$file"
+    fi
+  done
 }
 
 function __upload {
@@ -343,12 +345,12 @@ function __upload {
   fi
 
   # 6. Save & push bumped Cargo.toml / README.md via `sq git -s` (fallback to git commit/push if sq unavailable)
-  if [[ -n "$(git status --porcelain -- Cargo.toml README.md)" ]]; then
+  if [[ -n "$(git status --porcelain -- Cargo.toml README.md docs/GUIDE.md)" ]]; then
     if command -v sq >/dev/null 2>&1; then
-      sq git -s "release v$version" -- Cargo.toml README.md || { echo "❌ 'sq git -s' failed: release was not created"; return 1; }
+      sq git -s "release v$version" -- Cargo.toml README.md docs/GUIDE.md || { echo "❌ 'sq git -s' failed: release was not created"; return 1; }
       push=""
     else
-      git commit -q -m "release v$version" -- Cargo.toml README.md || { echo "❌ git commit failed"; return 1; }
+      git commit -q -m "release v$version" -- Cargo.toml README.md docs/GUIDE.md || { echo "❌ git commit failed"; return 1; }
       echo "✅ committed \"release v$version\""
       push=1
     fi

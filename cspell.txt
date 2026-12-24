@@ -23,3 +23,8 @@ aria
 bastiq
 supervise
 pangaribuan
+datastar
+flate2
+qrcode
+otpauth
+gzipped

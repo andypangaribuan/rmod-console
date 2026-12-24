@@ -1,36 +1,38 @@
 # rmod-console
 
-Shared Rust 2024 web console framework built on top of [`rmod`](https://github.com/andypangaribuan/rmod) — focused exclusively on internal management/admin web consoles (`bastiq-console`, `supervise-web`, `partner-console`, `partner-dashboard`, etc.).
+Shared **Rust 2024** web console framework built on top of [`rmod`](https://github.com/andypangaribuan/rmod) — designed exclusively for internal management/admin web consoles (`bastiq-console`, `supervise-web`, `partner-console`, `partner-dashboard`, etc.).
 
-## Modules
+## Highlights
 
-- **`middleware`**:
-  - `security_headers` — Response-materializing `defer` helper enforcing `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Cache-Control: no-store, private`, and configurable HTML `Content-Security-Policy`.
-  - `csrf` — Strict Same-Origin (`scheme + host + port`, IPv6-safe) validation for `Origin`, `Referer`, and `Sec-Fetch-Site`.
-  - `rate_limit` — Lock-free fixed-window atomic Moka rate limiter.
-- **`auth`**:
-  - `cookie` — `__Host-` HTTPS vs. dev HTTP cookie builder/clearer/extractor.
-  - `vault` — AES-256-GCM secret vault (`enc:v1:`), CSPRNG hex secret generator, and distinct secret validator.
-  - `otp` — Uniform CSPRNG numeric OTP generator and constant-time HMAC-SHA256 verification.
-  - `oauth_google` *(feature `oauth-google`)* — Google OAuth 2.0 Authorization Code + PKCE (`S256`), AES-256-GCM stateless state cookie, and Moka-cached RS256 Google JWKS OIDC verification.
-  - `mattermost` *(feature `twofa-mattermost`)* — Self-hosted Mattermost Bot DM sender (`@username`, email, or 26-char user ID) backed by SSRF-safe DNS resolution.
-- **`guard`**:
-  - `ssrf` — Cloud metadata / link-local / IPv4-compatible / NAT64 IPv6 blocker + `SsrfReqwestResolver` (`reqwest::dns::Resolve`).
-  - `csv` — Spreadsheet formula-injection-safe CSV cell escaping.
-  - `duration` — Canonical `<N><s|m|h|d>` duration parser & validator.
-  - `redirect` — Open-redirect & redirect-loop sanitizer.
-  - `validate` — Domain, `APP_ID`, PostgreSQL schema, URL origin, hex color, and WCAG contrast helpers.
-- **`ui` & `assets`** *(feature `ui-shell`)*:
-  - Embedded framework CSS (`/_fw/tailwind.css`, `/_fw/console.css`) and JS (`/_fw/console.js`) with build-version cache busting — zero Node.js required.
-  - Compositional Askama SSR Console Shell (`render_shell`, `render_bare`) featuring the locked `48px` node-tinted navbar, collapsible `180px` ↔ `45px` sticky sidebar with floating tooltips, light/dark theme persistence, Top-Layer `popover="manual"` toasts (`showPopup`) with `ariaNotify` / `aria-live`, `<dialog closedby>` modals, `consolePost` JSON helper, and `[data-refresh-zone]` live DOM patching.
-  - Reusable Askama `|js` filter (`rmod_console::ui::filters::js`) for safe inline JS literal escaping.
+- **Zero Node.js & Zero External CDN (Default):** Self-hosts SRI-verified DaisyUI `v4.12.10` (`171 KB` gzipped) and optional Datastar `v1.0.1` (`13 KB` gzipped) right inside the Rust binary with `Accept-Encoding: gzip` negotiation and a strict `'self'`-only default CSP.
+- **Compositional Askama SSR Shell (`ui` + `assets`):** Locked `48px` node-tinted navbar with automatic WCAG contrast foreground, collapsible `180px` ↔ `45px` sticky sidebar with floating tooltips, light/dark FOUC-free theme toggle, Top-Layer `popover="manual"` toasts (`showPopup`), `<dialog closedby>` modals, `[data-refresh-zone]` live DOM patching, column visibility persistence, 13 inline SVG icons, and built-in Login/2FA, Disconnected, and Error pages.
+- **Hardened Security & Auth (`middleware`, `auth`, `guard`):**
+  - Global security headers (`CSP`, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `no-store`), Same-Origin CSRF, and atomic fixed-window rate limiting.
+  - `__Host-` cookies, AES-256-GCM secret vault (`enc:v1:`), HMAC-SHA256 OTPs, Google OAuth 2.0 PKCE (`S256`) + cached RS256 JWKS verification, self-hosted Mattermost Bot DM 2FA, and optional RFC 6238 TOTP + SVG QR codes (`feature = "totp"`).
+  - SSRF URL + post-DNS `reqwest` resolver (IPv4/IPv6/NAT64), CSV formula-injection escaping, canonical `<N><s|m|h|d>` duration parser, and Open Redirect guard.
 
-## Usage
+## Quick Start
 
 ```toml
 [dependencies]
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
 rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v0.1.1" }
 ```
+
+Enable optional features as needed (`datastar`, `totp`):
+
+```toml
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v0.1.1", features = ["datastar", "totp"] }
+```
+
+Try the included runnable starter console:
+
+```bash
+./.taskfile shell
+cargo run --example minimal_console
+```
+
+See [docs/GUIDE.md](./docs/GUIDE.md) for full documentation and feature flags.
 
 ## Task Runner
 
@@ -38,6 +40,6 @@ rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = 
 ./.taskfile check             # cargo check, clippy (-D warnings), fmt --check
 ./.taskfile test              # cargo test -q -- --test-threads=1
 ./.taskfile upload --dry-run  # preview GitHub release plan
-./.taskfile upload            # prompt version, verify, commit, push & publish GitHub release
+./.taskfile upload            # save via sq git -s, prompt version, verify, push & publish release
 ./.taskfile shell             # open global Devbox Rust 1.100.0 shell
 ```

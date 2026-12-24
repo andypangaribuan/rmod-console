@@ -37,6 +37,28 @@ impl ErrorPage {
             action_label: "Return Home".to_string(),
         }
     }
+
+    pub fn forbidden(message: impl Into<String>, home_href: &str) -> Self {
+        Self {
+            badge_label: "HTTP 403".to_string(),
+            badge_class: "badge-soft-error".to_string(),
+            heading: "Access Denied".to_string(),
+            message: message.into(),
+            action_href: home_href.to_string(),
+            action_label: "Return Home".to_string(),
+        }
+    }
+
+    pub fn internal_error(message: impl Into<String>, home_href: &str) -> Self {
+        Self {
+            badge_label: "HTTP 500".to_string(),
+            badge_class: "badge-soft-error".to_string(),
+            heading: "Unexpected Error".to_string(),
+            message: message.into(),
+            action_href: home_href.to_string(),
+            action_label: "Retry".to_string(),
+        }
+    }
 }
 
 #[derive(Template)]

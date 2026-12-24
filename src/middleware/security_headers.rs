@@ -23,8 +23,18 @@ use rmod::{
 };
 use std::sync::Arc;
 
-/// Default CSP for Console HTML pages (compatible with SRI-pinned DaisyUI via jsDelivr + inline scripts/styles).
-pub const DEFAULT_CONSOLE_CSP: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+/// Zero-CDN strict CSP used when `self-hosted-daisyui` is active (default).
+pub const DEFAULT_CONSOLE_CSP_STRICT: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+/// CSP allowing SRI-pinned jsDelivr CSS/fonts when `self-hosted-daisyui` is disabled.
+pub const DEFAULT_CONSOLE_CSP_CDN: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
+
+/// Active default CSP matched automatically to the enabled `self-hosted-daisyui` feature.
+#[cfg(feature = "self-hosted-daisyui")]
+pub const DEFAULT_CONSOLE_CSP: &str = DEFAULT_CONSOLE_CSP_STRICT;
+
+#[cfg(not(feature = "self-hosted-daisyui"))]
+pub const DEFAULT_CONSOLE_CSP: &str = DEFAULT_CONSOLE_CSP_CDN;
 
 #[derive(Debug, Clone)]
 pub struct SecurityHeadersConfig {

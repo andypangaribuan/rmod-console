@@ -17,4 +17,6 @@ pub mod mattermost;
 #[cfg(feature = "oauth-google")]
 pub mod oauth_google;
 pub mod otp;
+#[cfg(feature = "totp")]
+pub mod totp;
 pub mod vault;

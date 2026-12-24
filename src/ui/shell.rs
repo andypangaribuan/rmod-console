@@ -32,6 +32,17 @@ impl Default for BrandConfig {
     }
 }
 
+impl BrandConfig {
+    pub fn new(title: impl Into<String>, badge: impl Into<String>, home_href: impl Into<String>) -> Self {
+        Self { title: title.into(), badge: badge.into(), home_href: home_href.into(), default_theme: "dark".to_string() }
+    }
+
+    pub fn with_default_theme(mut self, theme: impl Into<String>) -> Self {
+        self.default_theme = theme.into();
+        self
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct NavItem {
     pub id: String,
@@ -41,11 +52,28 @@ pub struct NavItem {
     pub divider_before: bool,
 }
 
+impl NavItem {
+    pub fn new(id: impl Into<String>, href: impl Into<String>, label: impl Into<String>, icon_svg: impl Into<String>) -> Self {
+        Self { id: id.into(), href: href.into(), label: label.into(), icon_svg: icon_svg.into(), divider_before: false }
+    }
+
+    pub fn with_divider(mut self) -> Self {
+        self.divider_before = true;
+        self
+    }
+}
+
 #[derive(Debug, Clone, Default)]
 pub struct NavbarOperator {
     pub email: String,
     pub role: String,
     pub logout_action: String,
+}
+
+impl NavbarOperator {
+    pub fn new(email: impl Into<String>, role: impl Into<String>) -> Self {
+        Self { email: email.into(), role: role.into(), logout_action: "/logout".to_string() }
+    }
 }
 
 #[derive(Debug, Clone)]
@@ -62,6 +90,53 @@ pub struct ShellContext {
     pub asset_version: String,
 }
 
+impl ShellContext {
+    pub fn new(brand: BrandConfig, active_nav: impl Into<String>, page_title: impl Into<String>) -> Self {
+        Self {
+            brand,
+            page_title: page_title.into(),
+            active_nav: active_nav.into(),
+            nav_bg_color: "#242a31".to_string(),
+            nav_items: Vec::new(),
+            navbar_controls_html: String::new(),
+            operator: NavbarOperator::default(),
+            head_extra: String::new(),
+            scripts_extra: String::new(),
+            asset_version: crate::VERSION.to_string(),
+        }
+    }
+
+    pub fn nav_bg_color(mut self, color: impl Into<String>) -> Self {
+        self.nav_bg_color = color.into();
+        self
+    }
+
+    pub fn nav_items(mut self, items: Vec<NavItem>) -> Self {
+        self.nav_items = items;
+        self
+    }
+
+    pub fn navbar_controls(mut self, html: impl Into<String>) -> Self {
+        self.navbar_controls_html = html.into();
+        self
+    }
+
+    pub fn operator(mut self, operator: NavbarOperator) -> Self {
+        self.operator = operator;
+        self
+    }
+
+    pub fn head_extra(mut self, html: impl Into<String>) -> Self {
+        self.head_extra = html.into();
+        self
+    }
+
+    pub fn scripts_extra(mut self, html: impl Into<String>) -> Self {
+        self.scripts_extra = html.into();
+        self
+    }
+}
+
 #[derive(Debug, Clone)]
 pub struct BareContext {
     pub page_title: String,
@@ -69,6 +144,12 @@ pub struct BareContext {
     pub head_extra: String,
     pub scripts_extra: String,
     pub asset_version: String,
+}
+
+impl BareContext {
+    pub fn new(page_title: impl Into<String>) -> Self {
+        Self { page_title: page_title.into(), ..Default::default() }
+    }
 }
 
 impl Default for BareContext {
@@ -89,6 +170,8 @@ struct ShellTemplate<'a> {
     default_theme: &'a str,
     page_title: &'a str,
     asset_version: &'a str,
+    self_hosted_daisyui: bool,
+    include_datastar: bool,
     head_extra: &'a str,
     scripts_extra: &'a str,
     nav_bg_color: String,
@@ -111,6 +194,8 @@ struct BareTemplate<'a> {
     default_theme: &'a str,
     page_title: &'a str,
     asset_version: &'a str,
+    self_hosted_daisyui: bool,
+    include_datastar: bool,
     head_extra: &'a str,
     scripts_extra: &'a str,
     content_html: String,
@@ -128,6 +213,8 @@ pub fn render_shell(ctx: &ShellContext, content_html: impl Into<String>) -> Resu
         default_theme: theme,
         page_title: &ctx.page_title,
         asset_version: version,
+        self_hosted_daisyui: cfg!(feature = "self-hosted-daisyui"),
+        include_datastar: cfg!(feature = "datastar"),
         head_extra: &ctx.head_extra,
         scripts_extra: &ctx.scripts_extra,
         nav_bg_color: bg,
@@ -155,6 +242,8 @@ pub fn render_bare(ctx: &BareContext, content_html: impl Into<String>) -> Result
         default_theme: theme,
         page_title: &ctx.page_title,
         asset_version: version,
+        self_hosted_daisyui: cfg!(feature = "self-hosted-daisyui"),
+        include_datastar: cfg!(feature = "datastar"),
         head_extra: &ctx.head_extra,
         scripts_extra: &ctx.scripts_extra,
         content_html: content_html.into(),

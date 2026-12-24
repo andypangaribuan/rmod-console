@@ -5,11 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <title>{{ page_title }}</title>
-  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css"
-    integrity="sha384-yxrQVVFFRZdq4Z/YbeTDzSYbn1W6VnVonm2vAgnxtxUMehcccE4k2NufOz2tJnOe"
-    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  {% if self_hosted_daisyui %}
+    <link rel="stylesheet" href="/_fw/daisyui.min.css?v={{ asset_version }}" />
+  {% else %}
+    <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css"
+      integrity="sha384-yxrQVVFFRZdq4Z/YbeTDzSYbn1W6VnVonm2vAgnxtxUMehcccE4k2NufOz2tJnOe"
+      crossorigin="anonymous" referrerpolicy="no-referrer" />
+  {% endif %}
   <link rel="stylesheet" href="/_fw/tailwind.css?v={{ asset_version }}" />
   <link rel="stylesheet" href="/_fw/console.css?v={{ asset_version }}" />
+  {% if include_datastar %}
+    <script type="module" src="/_fw/datastar.js?v={{ asset_version }}"></script>
+  {% endif %}
   <script>
     (function(){
       var saved = localStorage.getItem('theme');
