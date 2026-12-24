@@ -16,13 +16,13 @@ Shared **Rust 2024** web console framework built on top of [`rmod`](https://gith
 ```toml
 [dependencies]
 rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v0.1.1" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0" }
 ```
 
 Enable optional features as needed (`datastar`, `totp`):
 
 ```toml
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v0.1.1", features = ["datastar", "totp"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0", features = ["datastar", "totp"] }
 ```
 
 Try the included runnable starter console:
