@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ default_theme }}">
+<html lang="en" data-theme="{{ default_theme }}" data-theme-mode="{{ theme_mode }}">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,11 +19,16 @@
   {% endif %}
   <script>
     (function(){
-      var saved = localStorage.getItem('theme');
+      var root = document.documentElement;
+      var saved = null;
+      try { saved = localStorage.getItem('theme'); } catch (_) {}
+      var mode = root.getAttribute('data-theme-mode') || 'dark';
       var t = saved === 'light' || saved === 'dark'
         ? saved
-        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-      document.documentElement.setAttribute('data-theme', t);
+        : (mode === 'system'
+            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+            : (root.getAttribute('data-theme') || 'dark'));
+      root.setAttribute('data-theme', t);
     })();
   </script>
   <script src="/_fw/console.js?v={{ asset_version }}"></script>

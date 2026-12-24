@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="{{ default_theme }}" class="h-full overflow-hidden">
+<html lang="en" data-theme="{{ default_theme }}" data-theme-mode="{{ theme_mode }}" class="h-full overflow-hidden">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,13 +19,22 @@
   {% endif %}
   <script>
     (function(){
-      var saved = localStorage.getItem('theme');
+      var root = document.documentElement;
+      var saved = null;
+      var collapsed = false;
+      try {
+        saved = localStorage.getItem('theme');
+        collapsed = localStorage.getItem('sidebar-collapsed') === 'true';
+      } catch (_) {}
+      var mode = root.getAttribute('data-theme-mode') || 'dark';
       var t = saved === 'light' || saved === 'dark'
         ? saved
-        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
-      document.documentElement.setAttribute('data-theme', t);
-      if (window.innerWidth >= 1024 && localStorage.getItem('sidebar-collapsed') === 'true') {
-        document.documentElement.classList.add('sidebar-is-collapsed');
+        : (mode === 'system'
+            ? (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark')
+            : (root.getAttribute('data-theme') || 'dark'));
+      root.setAttribute('data-theme', t);
+      if (window.innerWidth >= 1024 && collapsed) {
+        root.classList.add('sidebar-is-collapsed');
       }
     })();
   </script>
@@ -35,13 +44,13 @@
 <body class="bg-base-200 text-base-content h-full overflow-hidden">
   <div class="flex flex-col h-full overflow-hidden">
     <!-- Locked 48px Node-Tinted Top Navbar -->
-    <header id="console-navbar" style="background-color: {{ nav_bg_color }}; color: {{ nav_fg_color }};">
+    <header id="console-navbar" class="{% if nav_is_light %}nav-theme-light{% else %}nav-theme-dark{% endif %}" style="background-color: {{ nav_bg_color }}; color: {{ nav_fg_color }};">
       <div class="flex items-center gap-2 min-w-0">
         <button type="button" onclick="toggleSidebar()" class="toolbar-icon-btn btn btn-ghost btn-xs" style="color: {{ nav_fg_color }};" aria-label="Toggle sidebar" title="Toggle sidebar">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
         </button>
         <a href="{{ brand_home_href }}" class="flex items-center gap-2 font-extrabold tracking-wider text-sm whitespace-nowrap" style="color: {{ nav_fg_color }}; text-decoration:none;">
-          <span style="display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:6px;background:rgba(16,185,129,.22);color:#34d399;font-size:13px;">{{ brand_badge }}</span>
+          <span class="nav-brand-badge">{{ brand_badge }}</span>
           <span>{{ brand_title }}</span>
         </a>
         {% if !navbar_controls_html.is_empty() %}
@@ -57,7 +66,7 @@
         {% if !operator_email.is_empty() %}
           <div class="flex items-center gap-1.5 text-xs">
             {% if !operator_role.is_empty() %}
-              <span class="badge-soft" style="background:rgba(255,255,255,.16);color:{{ nav_fg_color }};">{{ operator_role }}</span>
+              <span class="badge-soft nav-role-badge" style="color:{{ nav_fg_color }};">{{ operator_role }}</span>
             {% endif %}
             <span class="font-mono text-xs hidden md:inline" style="opacity:.9;">{{ operator_email }}</span>
           </div>

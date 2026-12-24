@@ -1,0 +1,29 @@
+# rmod-console
+
+> Shared Rust 2024 SSR web console framework built on top of `rmod` — zero Node.js, zero external CDN by default, hardened security middleware, OAuth2 PKCE + Mattermost/TOTP 2FA, SSRF/CSRF/CSV/redirect guards, and compositional Askama UI shell.
+
+## Start Here (AI Agents Building a New Console)
+- [AGENTS.md](AGENTS.md): Primary instructions for both consumer AI agents and framework maintainers
+- [md/README.md](md/README.md): Master specification index, Cargo tag pinning, and 7 mandatory consumer rules
+- [md/05-implementation-blueprint-for-agents.md](md/05-implementation-blueprint-for-agents.md): Copy-paste starter blueprint (`Cargo.toml`, `.env`, `main.rs`, `defer.rs`, `precondition.rs`, `auth.rs`, `pages.rs`, CRUD `<dialog>` modal, TOTP SQL) + 12 anti-patterns checklist
+- [examples/minimal_console.rs](examples/minimal_console.rs): Minimal runnable starter web console (`cargo run --example minimal_console`)
+
+## Full Specifications (`md/`)
+- [md/01-overview-and-architecture.md](md/01-overview-and-architecture.md): Architecture, module map, Cargo feature flags (`oauth-google`, `twofa-mattermost`, `ui-shell`, `self-hosted-daisyui`, `datastar`, `totp`), self-hosted vendor assets
+- [md/02-backend-middleware-and-guards.md](md/02-backend-middleware-and-guards.md): `middleware::{security_headers, csrf, rate_limit}` and `guard::{ssrf, redirect, csv, duration, validate}`
+- [md/03-authentication-and-crypto.md](md/03-authentication-and-crypto.md): `auth::{cookie, vault, otp, oauth_google, mattermost, totp}`
+- [md/04-ui-shell-and-design-system.md](md/04-ui-shell-and-design-system.md): Compositional Askama shell (`render_shell`, `render_bare`), built-in pages, `|js` vs `|js_script`, 13 inline SVG icons, CSS tokens, `/_fw/console.js` runtime
+- [md/06-release-and-versioning.md](md/06-release-and-versioning.md): SemVer policy, 6-feature verification matrix, `./.taskfile upload`, consumer upgrade checklist
+
+## Guides & Printable Docs (`docs/`)
+- [docs/GUIDE.md](docs/GUIDE.md): Concise developer quick reference
+- [docs/rmod-console-guide.pdf](docs/rmod-console-guide.pdf): Printable 6-page Developer & AI-Agent Reference Guide
+
+## Critical Invariants (Read Before Writing Code)
+1. Exact `rmod` git-tag unification: pin the exact same `rmod` tag (`v1.0.42`) in your app's `Cargo.toml` as `rmod-console`.
+2. Exclude `"/_fw/"` from `rmod::clog` `exclusion_routes` so 2.93 MB plain DaisyUI CSS is never logged to ClickHouse.
+3. Askama filters: use `|js` ONLY inside HTML event attributes (`onclick='fn({{ x|js }})'`); inside `<script>`, use `|js_script` or HTML `data-*` attributes (never `|js`, which emits `&#34;` SyntaxError).
+4. Always run `guard::ssrf::validate_http_url_ssrf` before `reqwest` (IP literals bypass custom DNS resolvers).
+5. Always call `auth::oauth_google::verify_callback_and_exchange` (never skip constant-time `state` verification).
+6. Enforce `middleware::csrf::validate_same_origin` on every `POST`/`PUT`/`PATCH`/`DELETE` endpoint including `/logout` and 2FA endpoints.
+7. Multi-replica TOTP deployments must use `auth::totp::verify_totp_step` and enforce `WHERE last_totp_step < $step` atomically in PostgreSQL.

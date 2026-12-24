@@ -83,28 +83,10 @@ async fn overview(ctx: &mut FuseRContext) -> FuseResult {
 #[fuse_handler]
 async fn login(ctx: &mut FuseRContext) -> FuseResult {
     let bare = BareContext::new("Sign In — Starter Console");
-    let page = LoginPage {
-        brand_badge: "S".to_string(),
-        brand_title: "STARTER CONSOLE".to_string(),
-        heading: "Operator Sign In".to_string(),
-        subtitle: "Sign in with your Google Workspace account.".to_string(),
-        twofa_heading: "2FA Verification".to_string(),
-        twofa_subtitle: "Enter your 6-digit verification code.".to_string(),
-        oauth_start_href: "/overview".to_string(),
-        oauth_button_label: "Sign in with Google".to_string(),
-        bootstrap_hint: "Example starter page — click button to preview /overview.".to_string(),
-        logout_action: "/logout".to_string(),
-        verify_endpoint: "/api/auth/2fa-verify".to_string(),
-        resend_endpoint: "/api/auth/2fa-resend".to_string(),
-        success_redirect: "/overview".to_string(),
-        step_2fa: false,
-        otp_digits: 6,
-        otp_placeholder: "000000".to_string(),
-        twofa_email: String::new(),
-        error_message: String::new(),
-        expires_at_unix: 0,
-        resend_ready_unix: 0,
-    };
+    let page = LoginPage::new("STARTER CONSOLE", "S")
+        .oauth_start_href("/overview")
+        .success_redirect("/overview")
+        .bootstrap_hint("Example starter page — click button to preview /overview.");
     ctx.html(StatusCode::OK, render_login_page(&bare, &page).unwrap_or_default())
 }
 

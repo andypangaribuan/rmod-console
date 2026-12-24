@@ -7,21 +7,43 @@
   {% endif %}
   <div class="flex items-center justify-center gap-2">
     {% if !retry_endpoint.is_empty() %}
-      <button type="button" class="btn btn-primary btn-sm"
-              onclick='window.consoleReconnect({{ retry_endpoint|js }}, {{ retry_payload_key|js }}, {{ retry_target_id|js }})'>{{ retry_label }}</button>
+      <button id="console-reconnect-btn"
+              type="button"
+              class="btn btn-primary btn-sm"
+              data-retry-endpoint="{{ retry_endpoint }}"
+              data-retry-key="{{ retry_payload_key }}"
+              data-retry-target="{{ retry_target_id }}">{{ retry_label }}</button>
     {% endif %}
     {% if !secondary_href.is_empty() %}
       <a href="{{ secondary_href }}" class="btn btn-ghost btn-sm">{{ secondary_label }}</a>
     {% endif %}
   </div>
 </div>
+{% if !retry_endpoint.is_empty() %}
 <script>
-  window.consoleReconnect = async function(endpoint, key, id) {
-    try {
-      var body = {};
-      if (key) body[key] = id;
-      await window.consolePost(endpoint, body);
-      window.location.reload();
-    } catch (_) {}
-  };
+  (function(){
+    var btn = document.getElementById('console-reconnect-btn');
+    if (!btn) return;
+    var pending = false;
+    btn.addEventListener('click', async function(){
+      if (pending) return;
+      pending = true;
+      btn.disabled = true;
+      try {
+        var endpoint = btn.dataset.retryEndpoint || '';
+        var key = btn.dataset.retryKey || '';
+        var targetId = btn.dataset.retryTarget || '';
+        var body = Object.create(null);
+        if (key && key !== '__proto__' && key !== 'constructor' && key !== 'prototype') {
+          body[key] = targetId;
+        }
+        await window.consolePost(endpoint, body);
+        window.location.reload();
+      } catch (_) {
+        pending = false;
+        btn.disabled = false;
+      }
+    });
+  })();
 </script>
+{% endif %}

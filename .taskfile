@@ -18,8 +18,8 @@ UPLOAD_REPO="andypangaribuan/rmod-console"
 function main {
   local options=(
     "# develop"
-    "check    check the code with cargo check, clippy (-D warnings), and fmt --check"
-    "test     run single-threaded cargo tests"
+    "check    check the code across all feature flags (cargo check, clippy -D warnings, fmt)"
+    "test     run single-threaded cargo tests across feature matrices"
     "spell    run cspell to check project words"
     "clean    clean cargo build artifacts"
     "rmd      remove unused local build directories"
@@ -42,8 +42,25 @@ function main {
   [[ -z "$selected" ]] && return 0
 
   case "$selected" in
-    check) __run_devbox sh -c 'cargo check --all-features && cargo clippy --all-targets -- -D warnings && cargo clippy --all-targets --all-features -- -D warnings && cargo clippy --all-targets --no-default-features -- -D warnings && cargo fmt --check' ;;
-    test)  __run_devbox sh -c 'cargo test --all-features -q -- --test-threads=1 && cargo test --no-default-features -q -- --test-threads=1' ;;
+    check)
+      __run_devbox sh -c '
+        cargo check --all-features &&
+        cargo clippy --all-targets -- -D warnings &&
+        cargo clippy --all-targets --all-features -- -D warnings &&
+        cargo clippy --all-targets --no-default-features -- -D warnings &&
+        cargo clippy --all-targets --no-default-features --features "ui-shell" -- -D warnings &&
+        cargo clippy --all-targets --no-default-features --features "ui-shell,datastar" -- -D warnings &&
+        cargo clippy --all-targets --no-default-features --features "totp" -- -D warnings &&
+        cargo fmt --check
+      '
+      ;;
+    test)
+      __run_devbox sh -c '
+        cargo test --all-features -q -- --test-threads=1 &&
+        cargo test --no-default-features -q -- --test-threads=1 &&
+        cargo test --no-default-features --features "ui-shell" -q -- --test-threads=1
+      '
+      ;;
     spell) spell-rs ;;
     clean) __run_devbox cargo clean ;;
     rmd)   rm -rf .cargo .devbox .rustup debug target test-debug ;;
@@ -66,8 +83,8 @@ function __usage {
   cat <<'EOF'
 rmod-console Task Runner
 Usage: ./.taskfile <command> [args]
-  check           Run cargo check, clippy (-D warnings), and fmt --check
-  test            Run single-threaded cargo tests
+  check           Run cargo check, full feature-matrix clippy (-D warnings), and fmt --check
+  test            Run single-threaded cargo tests across feature combinations
   spell           Run spell-rs word check
   clean           Clean cargo artifacts
   rmd             Remove local .cargo/.devbox/.rustup/target directories
@@ -79,11 +96,11 @@ EOF
 
 
 # ---------------------------------------------------------------------------------------------------------------------
-# task upload: publish a versioned GitHub release for andypangaribuan/rmod-console (Linux + macOS compatible)
+# task upload: publish a versioned GitHub release for andypangaribuan/rmod-console (Linux + macOS Bash 3.2+ compatible)
 # ---------------------------------------------------------------------------------------------------------------------
 
 function __gh {
-  printf 'header = "Authorization: Bearer %s"\n' "$__GH_TOKEN" | curl -sS -K - \
+  printf 'header = "Authorization: Bearer %s"\n' "$__GH_TOKEN" | curl -sS --connect-timeout 10 --max-time 30 -K - \
     -H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28' "$@"
 }
 
@@ -116,21 +133,51 @@ try:
 except Exception:
     pass' "$field" <<< "$__GH_BODY"
   elif command -v plutil >/dev/null 2>&1; then
-    plutil -extract "$field" raw -o - - 2>/dev/null <<< "$__GH_BODY"
+    plutil -extract "$field" raw -o - - 2>/dev/null <<< "$__GH_BODY" \
+      || plutil -extract "0.$field" raw -o - - 2>/dev/null <<< "$__GH_BODY"
   else
     echo ""
   fi
 }
 
-# 0 when SemVer $1 > $2 (X.Y.Z compared numerically)
+# Extract highest X.Y.Z SemVer tag from $__GH_BODY JSON array of tags
+function __latest_semver_tag {
+  if command -v python3 >/dev/null 2>&1; then
+    python3 -c 'import json,re,sys
+try:
+    arr=json.load(sys.stdin)
+    best=None
+    for item in (arr if isinstance(arr, list) else []):
+        name=str(item.get("name","")).lstrip("v")
+        m=re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", name)
+        if m:
+            t=(int(m.group(1)), int(m.group(2)), int(m.group(3)))
+            if best is None or t > best:
+                best=t
+    if best is not None:
+        print(f"{best[0]}.{best[1]}.{best[2]}")
+except Exception:
+    pass' <<< "$__GH_BODY"
+  else
+    local tag
+    tag=$(__json name)
+    tag="${tag#v}"
+    [[ "$tag" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] && echo "$tag" || echo ""
+  fi
+}
+
+# 0 when SemVer $1 > $2 (X.Y.Z compared numerically; prerelease suffixes stripped safely)
 function __ver_gt {
-  local IFS=.
-  local a=($1) b=($2) i
-  for i in 0 1 2; do
-    (( 10#${a[i]:-0} > 10#${b[i]:-0} )) && return 0
-    (( 10#${a[i]:-0} < 10#${b[i]:-0} )) && return 1
-  done
-  return 1
+  local v1="${1%%-*}" v2="${2%%-*}"
+  local a0=0 a1=0 a2=0 b0=0 b1=0 b2=0
+  IFS=. read -r a0 a1 a2 <<< "$v1"
+  IFS=. read -r b0 b1 b2 <<< "$v2"
+  a0="${a0:-0}"; a1="${a1:-0}"; a2="${a2:-0}"
+  b0="${b0:-0}"; b1="${b1:-0}"; b2="${b2:-0}"
+  [[ "$a0$a1$a2$b0$b1$b2" =~ ^[0-9]+$ ]] || return 1
+  (( 10#$a0 != 10#$b0 )) && { (( 10#$a0 > 10#$b0 )); return; }
+  (( 10#$a1 != 10#$b1 )) && { (( 10#$a1 > 10#$b1 )); return; }
+  (( 10#$a2 > 10#$b2 ))
 }
 
 function __cargo_version {
@@ -146,10 +193,11 @@ function __cargo_version {
   ' Cargo.toml
 }
 
+# Overwrites file in-place via `cat "$tmp" > "$file"` so existing 0644 permissions are preserved.
 function __set_cargo_version {
   local new_ver="$1" tmp
-  tmp=$(mktemp)
-  awk -v v="$new_ver" '
+  tmp=$(mktemp) || return 1
+  if awk -v v="$new_ver" '
     /^\[package\]/ { in_pkg=1; print; next }
     /^\[/          { in_pkg=0; print; next }
     in_pkg && !done && /^version[[:space:]]*=[[:space:]]*"[^"]+"/ {
@@ -157,22 +205,44 @@ function __set_cargo_version {
       done=1
     }
     { print }
-  ' Cargo.toml > "$tmp" && mv "$tmp" Cargo.toml
+  ' Cargo.toml > "$tmp"; then
+    cat "$tmp" > Cargo.toml
+    rm -f "$tmp"
+  else
+    rm -f "$tmp"
+    return 1
+  fi
+}
+
+function __doc_tag_files {
+  local files=() f
+  for f in README.md docs/GUIDE.md md/*.md; do
+    [[ -f "$f" ]] && files+=("$f")
+  done
+  printf '%s\n' "${files[@]}"
 }
 
 function __sync_readme_tag {
   local new_ver="$1" file tmp
-  for file in README.md docs/GUIDE.md; do
+  while IFS= read -r file; do
     [[ -f "$file" ]] || continue
     if grep -qE 'rmod-console", tag = "v[0-9]+\.[0-9]+\.[0-9]+"' "$file"; then
-      tmp=$(mktemp)
-      sed -E "s|(rmod-console\", tag = \"v)[0-9]+\.[0-9]+\.[0-9]+(\")|\\1${new_ver}\\2|g" "$file" > "$tmp" && mv "$tmp" "$file"
+      tmp=$(mktemp) || return 1
+      if sed -E "s|(rmod-console\", tag = \"v)[0-9]+\.[0-9]+\.[0-9]+(\")|\\1${new_ver}\\2|g" "$file" > "$tmp"; then
+        cat "$tmp" > "$file"
+        rm -f "$tmp"
+      else
+        rm -f "$tmp"
+        return 1
+      fi
     fi
-  done
+  done < <(__doc_tag_files)
 }
 
 function __upload {
-  local dry_run=""
+  local root_dir dry_run=""
+  root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+  cd "$root_dir" || return 1
   [[ "${1:-}" == "--dry-run" ]] && dry_run=1
   local api="${GITHUB_API_URL:-https://api.github.com}/repos/${UPLOAD_REPO}"
 
@@ -194,6 +264,17 @@ function __upload {
       echo "   Switch 'rmod' in Cargo.toml to a published git tag before creating a GitHub release."
       return 1
     fi
+  fi
+
+  # Guard: refuse detached HEAD and warn on non-main branches
+  local branch
+  branch=$(git rev-parse --abbrev-ref HEAD)
+  if [[ "$branch" == "HEAD" ]]; then
+    echo "❌ detached HEAD: checkout a branch (e.g. main) before releasing"
+    return 1
+  fi
+  if [[ "$branch" != "main" && "$branch" != "master" ]]; then
+    echo "⚠️  releasing from branch '$branch' (expected main/master)"
   fi
 
   # 1. Save uncommitted changes via `sq git -s` if needed, then verify git sync
@@ -218,8 +299,7 @@ function __upload {
   fi
 
   git fetch -q origin || { echo "❌ git fetch failed"; return 1; }
-  local branch upstream counts behind ahead
-  branch=$(git rev-parse --abbrev-ref HEAD)
+  local upstream counts behind ahead
   upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
     || { echo "❌ $branch has no upstream branch: push it first"; return 1; }
   counts=$(git rev-list --left-right --count "${upstream}...HEAD")
@@ -246,16 +326,19 @@ function __upload {
     return 1
   fi
 
-  # 3. Inspect latest release (fallback to latest GitHub tag) + Cargo.toml version and prompt user
+  # 3. Inspect latest release (fallback to SemVer-highest GitHub tag) + Cargo.toml version and prompt user
   local latest="" latest_src="release" current recommended major minor patch version
   __gh_call GET "$api/releases/latest"
   case "$__GH_STATUS" in
-    200) latest=$(__json tag_name); latest="${latest#v}" ;;
+    200)
+      latest=$(__json tag_name)
+      latest="${latest#v}"
+      latest="${latest%%-*}"
+      ;;
     404)
-      __gh_call GET "$api/tags?per_page=1"
+      __gh_call GET "$api/tags?per_page=100"
       if [[ "$__GH_STATUS" == 200 ]]; then
-        latest=$(__json name)
-        latest="${latest#v}"
+        latest=$(__latest_semver_tag)
         [[ -n "$latest" ]] && latest_src="tag"
       fi
       ;;
@@ -267,12 +350,13 @@ function __upload {
   if [[ -z "$latest" ]] || __ver_gt "$current" "$latest"; then
     recommended="$current"
   else
-    IFS=. read -r major minor patch <<< "$latest"
+    IFS=. read -r major minor patch <<< "${latest%%-*}"
     recommended="${major}.${minor}.$(( 10#${patch:-0} + 1 ))"
   fi
 
   echo
   echo "  repository         ${UPLOAD_REPO}"
+  echo "  branch             ${branch} -> ${upstream}"
   echo "  latest on github   ${latest:+v}${latest:-(no release yet)}${latest:+ ($latest_src)}"
   echo "  Cargo.toml         ${current}"
   echo "  recommended        ${recommended}"
@@ -289,10 +373,11 @@ function __upload {
     return 1
   fi
   __gh_call GET "$api/git/ref/tags/v$version"
-  if [[ "$__GH_STATUS" != 404 ]]; then
-    echo "❌ tag v$version already exists on GitHub"
-    return 1
-  fi
+  case "$__GH_STATUS" in
+    404) ;;
+    200) echo "❌ tag v$version already exists on GitHub"; return 1 ;;
+    *)   echo "❌ cannot check existing tag v$version on GitHub (HTTP $__GH_STATUS): $(__json message)"; return 1 ;;
+  esac
 
   # 4. Show release plan and confirm
   local bump="" push="" n=1
@@ -302,18 +387,16 @@ function __upload {
   echo
   echo "plan for v$version:"
   if [[ -n "$bump" ]]; then
-    echo "  $n. bump Cargo.toml (and README.md tag): $current → $version"
+    echo "  $n. bump Cargo.toml ($current → $version) and sync doc tag references (README.md, docs/GUIDE.md, md/*.md)"
+    n=$((n + 1))
+  else
+    echo "  $n. sync doc tag references to v$version (README.md, docs/GUIDE.md, md/*.md)"
     n=$((n + 1))
   fi
-  echo "  $n. run cargo check, clippy (-D warnings), fmt --check, and cargo test"
+  echo "  $n. run full feature-matrix cargo check, clippy (-D warnings), fmt --check, and cargo test"
   n=$((n + 1))
-  if [[ -n "$bump" ]]; then
-    echo "  $n. save & push \"release v$version\" (Cargo.toml, README.md) via 'sq git -s'"
-    n=$((n + 1))
-  elif [[ -n "$push" ]]; then
-    echo "  $n. push $branch to ${upstream%%/*}"
-    n=$((n + 1))
-  fi
+  echo "  $n. save & push \"release v$version\" (if version/docs changed) and ensure $branch is synced to $upstream"
+  n=$((n + 1))
   echo "  $n. create & publish GitHub release v$version (with auto-generated release notes)"
   echo
 
@@ -326,38 +409,47 @@ function __upload {
   read -r -p "publish v$version? [y/N] " answer
   [[ "$answer" =~ ^[Yy]([Ee][Ss])?$ ]] || { echo "cancelled: nothing changed"; return 0; }
 
-  # 5. Bump version + run verification before touching git history
+  # 5. Bump version + sync docs + run verification before touching git history
   if [[ -n "$bump" ]]; then
     __set_cargo_version "$version" || { echo "❌ failed to update Cargo.toml"; return 1; }
     if [[ "$(__cargo_version)" != "$version" ]]; then
       echo "❌ could not verify updated version in Cargo.toml"
       return 1
     fi
-    __sync_readme_tag "$version"
     echo "✅ Cargo.toml version = $version"
   fi
+  __sync_readme_tag "$version" || { echo "❌ failed to sync doc version tags"; return 1; }
 
   echo "🔍 Running check & test before release..."
   if ! ( main check && main test ); then
     echo "❌ check/test failed: nothing was committed, pushed, or released"
-    echo "   to undo local version bump: git checkout -- Cargo.toml README.md"
+    echo "   to undo local version bump: git checkout -- Cargo.toml README.md docs/GUIDE.md md/"
     return 1
   fi
 
-  # 6. Save & push bumped Cargo.toml / README.md via `sq git -s` (fallback to git commit/push if sq unavailable)
-  if [[ -n "$(git status --porcelain -- Cargo.toml README.md docs/GUIDE.md)" ]]; then
+  # 6. Save & push bumped Cargo.toml / docs via `sq git -s` (fallback to git commit/push if sq unavailable)
+  local changed_files=() f
+  while IFS= read -r f; do
+    [[ -n "$f" ]] && changed_files+=("$f")
+  done < <(git status --porcelain -- Cargo.toml README.md docs/GUIDE.md md/ 2>/dev/null | awk '{print $2}')
+
+  if (( ${#changed_files[@]} > 0 )); then
     if command -v sq >/dev/null 2>&1; then
-      sq git -s "release v$version" -- Cargo.toml README.md docs/GUIDE.md || { echo "❌ 'sq git -s' failed: release was not created"; return 1; }
-      push=""
+      sq git -s "release v$version" -- "${changed_files[@]}" || { echo "❌ 'sq git -s' failed: release was not created"; return 1; }
     else
-      git commit -q -m "release v$version" -- Cargo.toml README.md docs/GUIDE.md || { echo "❌ git commit failed"; return 1; }
+      git commit -q -m "release v$version" -- "${changed_files[@]}" || { echo "❌ git commit failed"; return 1; }
       echo "✅ committed \"release v$version\""
-      push=1
     fi
   fi
-  if [[ -n "$push" ]]; then
-    git push -q || { echo "❌ git push failed: release was not created"; return 1; }
-    echo "✅ pushed $branch"
+
+  # Always verify remote has our exact HEAD before publishing a release tag
+  git fetch -q origin || { echo "❌ git fetch failed"; return 1; }
+  ahead=$(git rev-list --count "${upstream}..HEAD")
+  if (( ahead > 0 )); then
+    local remote_name="${upstream%%/*}"
+    local remote_branch="${upstream#*/}"
+    git push -q "$remote_name" "HEAD:${remote_branch}" || { echo "❌ git push failed: release was not created"; return 1; }
+    echo "✅ pushed $branch -> $upstream"
   fi
 
   local sha

@@ -13,8 +13,7 @@ html, body {
 }
 
 /* Strictly locked 48px top navbar */
-#console-navbar,
-#bastiq-navbar {
+#console-navbar {
   min-height: 48px !important;
   height: 48px !important;
   max-height: 48px !important;
@@ -26,9 +25,34 @@ html, body {
   gap: 8px;
   border-bottom: 1px solid rgba(255,255,255,.12);
 }
+#console-navbar.nav-theme-light {
+  border-bottom-color: rgba(15,23,42,.14);
+}
 
-#console-navbar select.nav-ctx-select,
-#bastiq-navbar select.nav-ctx-select {
+#console-navbar .nav-brand-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: rgba(16,185,129,.22);
+  color: #34d399;
+  font-size: 13px;
+}
+#console-navbar.nav-theme-light .nav-brand-badge {
+  background: rgba(16,185,129,.18);
+  color: #047857;
+}
+
+#console-navbar .nav-role-badge {
+  background: rgba(255,255,255,.16);
+}
+#console-navbar.nav-theme-light .nav-role-badge {
+  background: rgba(15,23,42,.10);
+}
+
+#console-navbar select.nav-ctx-select {
   height: 30px;
   min-height: 30px;
   font-size: 12px;
@@ -40,10 +64,17 @@ html, body {
   color: inherit;
   cursor: pointer;
 }
-#console-navbar select.nav-ctx-select option,
-#bastiq-navbar select.nav-ctx-select option {
+#console-navbar.nav-theme-light select.nav-ctx-select {
+  background-color: rgba(15,23,42,.08);
+  border-color: rgba(15,23,42,.22);
+}
+#console-navbar select.nav-ctx-select option {
   background-color: #1e293b;
   color: #f8fafc;
+}
+#console-navbar.nav-theme-light select.nav-ctx-select option {
+  background-color: #ffffff;
+  color: #0f172a;
 }
 
 /* Collapsible sticky sidebar (180px <-> 45px) */
@@ -134,21 +165,18 @@ main h1 { font-size: 30px; font-weight: 700; letter-spacing: -0.025em; line-heig
 main h2 { font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; }
 main h3 { font-size: 16px; font-weight: 700; }
 
-.console-card,
-.bastiq-card {
+.console-card {
   background-color: oklch(var(--b1) / 1);
   border: 1px solid oklch(var(--b3) / 1);
   border-radius: 10px;
 }
 
 /* Compact table styling & shrink-wrap columns */
-.console-table,
-.bastiq-table {
+.console-table {
   width: 100%;
   border-collapse: collapse;
 }
-.console-table thead th,
-.bastiq-table thead th {
+.console-table thead th {
   font-size: 11px;
   font-weight: 800;
   text-transform: uppercase;
@@ -159,15 +187,13 @@ main h3 { font-size: 16px; font-weight: 700; }
   text-align: left;
   white-space: nowrap;
 }
-.console-table tbody td,
-.bastiq-table tbody td {
+.console-table tbody td {
   font-size: 12px;
   padding: 8px 10px;
   border-bottom: 1px solid oklch(var(--b3) / .55);
   vertical-align: middle;
 }
-.console-table tbody tr:hover,
-.bastiq-table tbody tr:hover {
+.console-table tbody tr:hover {
   background-color: oklch(var(--b2) / .45);
 }
 .col-shrink {

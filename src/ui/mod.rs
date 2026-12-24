@@ -8,7 +8,8 @@
  * All Rights Reserved.
  */
 
-//! Console UI/UX primitives: Askama `|js` filter and compositional SSR Console Shell (`render_shell`, `render_bare`).
+//! Console UI/UX primitives: Askama `|js` / `|js_script` filters, inline SVG icons,
+//! compositional SSR Console Shell (`render_shell`, `render_bare`), and built-in Console pages.
 
 pub mod filters;
 pub mod icons;

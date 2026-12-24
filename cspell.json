@@ -1,7 +1,7 @@
 {
   "version": "0.2",
   "language": "en",
-  "dictionaries": ["rust", "bash", "html", "css", "typescript"],
+  "dictionaries": ["rust", "bash", "html", "css", "typescript", "project-words"],
   "dictionaryDefinitions": [
     {
       "name": "project-words",
@@ -9,6 +9,5 @@
       "addWords": true
     }
   ],
-  "dictionaries": ["project-words"],
-  "ignorePaths": ["target/**", "res/css/**"]
+  "ignorePaths": ["target/**", "res/css/**", "res/vendor/**"]
 }
