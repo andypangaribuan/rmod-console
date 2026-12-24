@@ -104,12 +104,14 @@ function __gh_call {
 function __json {
   local field="$1"
   if command -v jq >/dev/null 2>&1; then
-    jq -r --arg k "$field" '.[$k] // empty' 2>/dev/null <<< "$__GH_BODY"
+    jq -r --arg k "$field" 'if type == "array" then (.[0][$k] // empty) else (.[$k] // empty) end' 2>/dev/null <<< "$__GH_BODY"
   elif command -v python3 >/dev/null 2>&1; then
     python3 -c 'import json,sys
 try:
     d=json.load(sys.stdin)
-    v=d.get(sys.argv[1],"")
+    if isinstance(d, list):
+        d = d[0] if d else {}
+    v=d.get(sys.argv[1],"") if isinstance(d, dict) else ""
     if v is not None: print(v)
 except Exception:
     pass' "$field" <<< "$__GH_BODY"
@@ -192,22 +194,37 @@ function __upload {
     fi
   fi
 
-  # 1. git hygiene: release must come from a clean, synced working tree
+  # 1. Save uncommitted changes via `sq git -s` if needed, then verify git sync
+  if [[ -n "$(git status --porcelain)" ]]; then
+    if [[ -n "$dry_run" ]]; then
+      echo "⚠️  uncommitted changes detected (dry run: would run 'sq git -s' first):"
+      git status --short | sed 's/^/   /'
+    else
+      echo "💾 Uncommitted changes detected — running 'sq git -s' to save and push first..."
+      if ! command -v sq >/dev/null 2>&1; then
+        echo "❌ sq not found: commit and push your changes manually first"
+        git status --short | sed 's/^/   /'
+        return 1
+      fi
+      sq git -s || { echo "❌ 'sq git -s' failed: release aborted"; return 1; }
+      if [[ -n "$(git status --porcelain)" ]]; then
+        echo "❌ working tree still has uncommitted changes after 'sq git -s': release aborted"
+        git status --short | sed 's/^/   /'
+        return 1
+      fi
+    fi
+  fi
+
   git fetch -q origin || { echo "❌ git fetch failed"; return 1; }
   local branch upstream counts behind ahead
   branch=$(git rev-parse --abbrev-ref HEAD)
-  if [[ -n "$(git status --porcelain)" ]]; then
-    echo "❌ commit and push your changes first: the release is tagged from committed code"
-    git status --short | sed 's/^/   /'
-    return 1
-  fi
   upstream=$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null) \
     || { echo "❌ $branch has no upstream branch: push it first"; return 1; }
   counts=$(git rev-list --left-right --count "${upstream}...HEAD")
   behind=${counts%%[[:space:]]*}
   ahead=${counts##*[[:space:]]}
   if (( behind > 0 )); then
-    echo "❌ $branch is $behind commit(s) behind $upstream: pull first"
+    echo "❌ $branch is $behind commit(s) behind $upstream: pull first (sq git -p)"
     return 1
   fi
 
@@ -227,12 +244,19 @@ function __upload {
     return 1
   fi
 
-  # 3. Inspect latest release + Cargo.toml version and prompt user
-  local latest="" current recommended major minor patch version
+  # 3. Inspect latest release (fallback to latest GitHub tag) + Cargo.toml version and prompt user
+  local latest="" latest_src="release" current recommended major minor patch version
   __gh_call GET "$api/releases/latest"
   case "$__GH_STATUS" in
     200) latest=$(__json tag_name); latest="${latest#v}" ;;
-    404) latest="" ;;
+    404)
+      __gh_call GET "$api/tags?per_page=1"
+      if [[ "$__GH_STATUS" == 200 ]]; then
+        latest=$(__json name)
+        latest="${latest#v}"
+        [[ -n "$latest" ]] && latest_src="tag"
+      fi
+      ;;
     *) echo "❌ cannot read the latest release (HTTP $__GH_STATUS): $(__json message)"; return 1 ;;
   esac
 
@@ -247,7 +271,7 @@ function __upload {
 
   echo
   echo "  repository         ${UPLOAD_REPO}"
-  echo "  latest on github   ${latest:+v}${latest:-(no release yet)}"
+  echo "  latest on github   ${latest:+v}${latest:-(no release yet)}${latest:+ ($latest_src)}"
   echo "  Cargo.toml         ${current}"
   echo "  recommended        ${recommended}"
   echo
@@ -282,7 +306,7 @@ function __upload {
   echo "  $n. run cargo check, clippy (-D warnings), fmt --check, and cargo test"
   n=$((n + 1))
   if [[ -n "$bump" ]]; then
-    echo "  $n. commit \"release v$version\" and push $branch to ${upstream%%/*}"
+    echo "  $n. save & push \"release v$version\" (Cargo.toml, README.md) via 'sq git -s'"
     n=$((n + 1))
   elif [[ -n "$push" ]]; then
     echo "  $n. push $branch to ${upstream%%/*}"
@@ -318,11 +342,16 @@ function __upload {
     return 1
   fi
 
-  # 6. Commit & push
+  # 6. Save & push bumped Cargo.toml / README.md via `sq git -s` (fallback to git commit/push if sq unavailable)
   if [[ -n "$(git status --porcelain -- Cargo.toml README.md)" ]]; then
-    git commit -q -m "release v$version" -- Cargo.toml README.md || { echo "❌ git commit failed"; return 1; }
-    echo "✅ committed \"release v$version\""
-    push=1
+    if command -v sq >/dev/null 2>&1; then
+      sq git -s "release v$version" -- Cargo.toml README.md || { echo "❌ 'sq git -s' failed: release was not created"; return 1; }
+      push=""
+    else
+      git commit -q -m "release v$version" -- Cargo.toml README.md || { echo "❌ git commit failed"; return 1; }
+      echo "✅ committed \"release v$version\""
+      push=1
+    fi
   fi
   if [[ -n "$push" ]]; then
     git push -q || { echo "❌ git push failed: release was not created"; return 1; }

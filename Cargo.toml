@@ -14,8 +14,8 @@ ui-shell = []
 
 [dependencies]
 # Switch to published rmod git tag before running `task upload`:
-# rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
-rmod = { path = "../rmod" }
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
+# rmod = { path = "../rmod" }
 
 base64 = "0.23.1"
 hex = "0.4.3"
