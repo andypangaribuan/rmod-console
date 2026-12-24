@@ -1,0 +1,14 @@
+{
+  "version": "0.2",
+  "language": "en",
+  "dictionaries": ["rust", "bash", "html", "css", "typescript"],
+  "dictionaryDefinitions": [
+    {
+      "name": "project-words",
+      "path": "./cspell.txt",
+      "addWords": true
+    }
+  ],
+  "dictionaries": ["project-words"],
+  "ignorePaths": ["target/**", "res/css/**"]
+}

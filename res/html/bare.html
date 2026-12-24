@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="{{ default_theme }}">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <title>{{ page_title }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/daisyui@4.12.10/dist/full.min.css" rel="stylesheet" type="text/css"
+    integrity="sha384-yxrQVVFFRZdq4Z/YbeTDzSYbn1W6VnVonm2vAgnxtxUMehcccE4k2NufOz2tJnOe"
+    crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <link rel="stylesheet" href="/_fw/tailwind.css?v={{ asset_version }}" />
+  <link rel="stylesheet" href="/_fw/console.css?v={{ asset_version }}" />
+  {{ head_extra|safe }}
+  <script>
+    (function(){
+      var saved = localStorage.getItem('theme');
+      var t = saved === 'light' || saved === 'dark'
+        ? saved
+        : (window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+      document.documentElement.setAttribute('data-theme', t);
+    })();
+  </script>
+</head>
+<body class="bg-base-200 text-base-content">
+  {{ content_html|safe }}
+
+  <div id="console-aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+  <div id="u-popup-box" popover="manual" role="region" aria-label="Notifications"></div>
+
+  <script src="/_fw/console.js?v={{ asset_version }}"></script>
+  {{ scripts_extra|safe }}
+</body>
+</html>

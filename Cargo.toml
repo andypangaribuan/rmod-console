@@ -1,0 +1,32 @@
+[package]
+name = "rmod-console"
+version = "0.1.0"
+edition = "2024"
+description = "Shared Rust SSR web console framework built on top of rmod (security middleware, OAuth2 PKCE, 2FA, and Console UI/UX shell)"
+license = "MIT"
+repository = "https://github.com/andypangaribuan/rmod-console"
+
+[features]
+default = ["oauth-google", "twofa-mattermost", "ui-shell"]
+oauth-google = ["dep:rsa", "dep:reqwest"]
+twofa-mattermost = ["dep:reqwest"]
+ui-shell = []
+
+[dependencies]
+# Switch to published rmod git tag before running `task upload`:
+# rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
+rmod = { path = "../rmod" }
+
+base64 = "0.23.1"
+hex = "0.4.3"
+hmac = "0.12.1"
+moka = { version = "0.12.16", features = ["future", "sync"] }
+percent-encoding = "2.3.2"
+rand = "0.10.4"
+reqwest = { version = "0.13.5", features = ["json", "form"], optional = true }
+rsa = { version = "0.9.8", features = ["sha2"], optional = true }
+sha2 = "0.10.9"
+url = "2.5.9"
+
+[lints.clippy]
+result_large_err = "allow"

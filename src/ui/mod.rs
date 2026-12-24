@@ -1,0 +1,16 @@
+/*
+ * Copyright (c) 2026.
+ * Created by Andy Pangaribuan (iam.pangaribuan@gmail.com)
+ * https://github.com/apangaribuan
+ *
+ * This product is protected by copyright and distributed under
+ * licenses restricting copying, distribution and decompilation.
+ * All Rights Reserved.
+ */
+
+//! Console UI/UX primitives: Askama `|js` filter and compositional SSR Console Shell (`render_shell`, `render_bare`).
+
+pub mod filters;
+pub mod shell;
+
+pub use shell::{BareContext, BrandConfig, NavItem, NavbarOperator, ShellContext, render_bare, render_shell};

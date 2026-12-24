@@ -1,0 +1,97 @@
+/*
+ * Copyright (c) 2026.
+ * Created by Andy Pangaribuan (iam.pangaribuan@gmail.com)
+ * https://github.com/apangaribuan
+ *
+ * This product is protected by copyright and distributed under
+ * licenses restricting copying, distribution and decompilation.
+ * All Rights Reserved.
+ */
+
+//! AES-256-GCM at-rest secret vault (`enc:v1:`), CSPRNG hex secret generation,
+//! and distinct `JWT_SECRET` / `VAULT_SECRET_KEY` validation.
+
+use base64::{Engine, engine::general_purpose::STANDARD};
+use rand::RngExt;
+use rmod::util::crypto;
+use sha2::{Digest, Sha256};
+
+const ENC_PREFIX: &str = "enc:v1:";
+
+fn derive_vault_key(domain_sep: &str, secret: &str) -> [u8; 32] {
+    let mut hasher = Sha256::new();
+    hasher.update(domain_sep.as_bytes());
+    hasher.update(secret.as_bytes());
+    hasher.finalize().into()
+}
+
+/// Encrypts `plaintext` with AES-256-GCM using a key derived from `(domain_sep, vault_secret)`.
+/// Empty plaintext returns an empty string without encryption.
+pub fn encrypt_vault_with_key(domain_sep: &str, plaintext: &str, vault_secret: &str) -> Result<String, String> {
+    if plaintext.is_empty() {
+        return Ok(String::new());
+    }
+    let key = derive_vault_key(domain_sep, vault_secret);
+    let cipher = crypto::encrypt_aead_bytes(plaintext.as_bytes(), &key)?;
+    Ok(format!("{}{}", ENC_PREFIX, STANDARD.encode(cipher)))
+}
+
+/// Decrypts an `enc:v1:...` ciphertext previously produced by [`encrypt_vault_with_key`].
+pub fn decrypt_vault_with_key(domain_sep: &str, stored: &str, vault_secret: &str) -> Result<String, String> {
+    if stored.is_empty() {
+        return Ok(String::new());
+    }
+    let Some(b64) = stored.strip_prefix(ENC_PREFIX) else {
+        return Err("stored vault secret is missing enc:v1: prefix".to_string());
+    };
+    let raw = STANDARD.decode(b64).map_err(|_| "invalid vault ciphertext base64".to_string())?;
+    let key = derive_vault_key(domain_sep, vault_secret);
+    let plain = crypto::decrypt_aead_bytes(&raw, &key)?;
+    String::from_utf8(plain).map_err(|_| "decrypted vault secret is not valid UTF-8".to_string())
+}
+
+/// Generates a cryptographically random hex secret of `num_bytes * 2` hex characters.
+pub fn generate_hex_secret(num_bytes: usize) -> String {
+    let mut rng = rand::rng();
+    let mut buf = vec![0u8; num_bytes];
+    rng.fill(&mut buf[..]);
+    hex::encode(buf)
+}
+
+/// Enforces that `JWT_SECRET` and `VAULT_SECRET_KEY` are each `>= 32` bytes and distinct.
+pub fn validate_distinct_secrets(jwt_secret: &str, vault_key: &str) -> Result<(), String> {
+    if jwt_secret.trim().len() < 32 {
+        return Err("JWT_SECRET must be set and at least 32 characters long".to_string());
+    }
+    if vault_key.trim().len() < 32 {
+        return Err("VAULT_SECRET_KEY must be set and at least 32 characters long".to_string());
+    }
+    if jwt_secret.trim() == vault_key.trim() {
+        return Err("VAULT_SECRET_KEY must be distinct from JWT_SECRET".to_string());
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn vault_roundtrip_and_distinct_secret_checks() {
+        let sep = "rmod-console-vault-v1:";
+        let key = "distinct-vault-secret-key-at-least-32-bytes";
+        let enc = encrypt_vault_with_key(sep, "pg-secret-pw!", key).unwrap();
+        assert!(enc.starts_with("enc:v1:"));
+        assert_eq!(decrypt_vault_with_key(sep, &enc, key).unwrap(), "pg-secret-pw!");
+        assert!(decrypt_vault_with_key(sep, &enc, "wrong-vault-secret-key-at-least-32-bytes").is_err());
+        assert!(decrypt_vault_with_key("other-sep:", &enc, key).is_err());
+        assert!(decrypt_vault_with_key(sep, "plaintext", key).is_err());
+
+        assert!(validate_distinct_secrets("short", key).is_err());
+        assert!(validate_distinct_secrets(key, key).is_err());
+        assert!(validate_distinct_secrets("distinct-jwt-secret-key-at-least-32-bytes", key).is_ok());
+
+        let hex_sec = generate_hex_secret(32);
+        assert_eq!(hex_sec.len(), 64);
+    }
+}
