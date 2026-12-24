@@ -1,6 +1,6 @@
 [package]
 name = "rmod-console"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 description = "Shared Rust SSR web console framework built on top of rmod (security middleware, OAuth2 PKCE, 2FA, and Console UI/UX shell)"
 license = "MIT"

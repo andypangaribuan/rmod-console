@@ -29,7 +29,7 @@ Shared Rust 2024 web console framework built on top of [`rmod`](https://github.c
 
 ```toml
 [dependencies]
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v0.1.0" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v0.1.1" }
 ```
 
 ## Task Runner
