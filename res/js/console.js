@@ -152,5 +152,54 @@
         if (tip) tip.classList.remove('visible');
       });
     });
+
+    window.restoreColumnVisibility();
   });
+
+  // Reusable column visibility persistence (keyed by pathname)
+  function colVisKey() {
+    return 'console-col-vis:' + window.location.pathname;
+  }
+  function applyHiddenColumns(hiddenCols) {
+    var style = document.getElementById('console-dynamic-col-styles');
+    if (!style) {
+      style = document.createElement('style');
+      style.id = 'console-dynamic-col-styles';
+      document.head.appendChild(style);
+    }
+    var valid = (Array.isArray(hiddenCols) ? hiddenCols : []).filter(function (c) {
+      return typeof c === 'string' && /^col-[a-z0-9-]+$/.test(c);
+    });
+    style.textContent = valid.map(function (c) { return '.' + c + ' { display: none !important; }'; }).join('\n');
+  }
+  window.restoreColumnVisibility = function () {
+    try {
+      var raw = localStorage.getItem(colVisKey());
+      if (!raw) return;
+      var saved = JSON.parse(raw);
+      if (Array.isArray(saved)) applyHiddenColumns(saved);
+    } catch (_) {}
+  };
+  window.toggleColumnVisibility = function (colClass) {
+    if (!/^col-[a-z0-9-]+$/.test(colClass)) return;
+    var hidden = [];
+    try {
+      var raw = localStorage.getItem(colVisKey());
+      if (raw) hidden = JSON.parse(raw);
+      if (!Array.isArray(hidden)) hidden = [];
+    } catch (_) { hidden = []; }
+    var idx = hidden.indexOf(colClass);
+    if (idx >= 0) hidden.splice(idx, 1); else hidden.push(colClass);
+    localStorage.setItem(colVisKey(), JSON.stringify(hidden));
+    applyHiddenColumns(hidden);
+  };
+
+  window.copyToClipboard = async function (text, label) {
+    try {
+      await navigator.clipboard.writeText(text);
+      window.showPopup((label || 'Copied') + ' copied to clipboard', 'success');
+    } catch (_) {
+      window.showPopup('Clipboard copy unavailable', 'warning');
+    }
+  };
 })();

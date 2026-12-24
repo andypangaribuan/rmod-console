@@ -1,0 +1,27 @@
+<div class="max-w-lg mx-auto mt-6 console-card p-6 text-center space-y-4">
+  <span class="badge-soft badge-soft-error">{{ badge_label }}</span>
+  <h1 style="font-size:22px;">{{ heading }}</h1>
+  <p class="text-sm text-base-content/70">{{ description }}</p>
+  {% if !error_detail.is_empty() %}
+    <div class="p-3 rounded-lg bg-base-200 font-mono text-xs text-left break-all text-error">{{ error_detail }}</div>
+  {% endif %}
+  <div class="flex items-center justify-center gap-2">
+    {% if !retry_endpoint.is_empty() %}
+      <button type="button" class="btn btn-primary btn-sm"
+              onclick='window.consoleReconnect({{ retry_endpoint|js }}, {{ retry_payload_key|js }}, {{ retry_target_id|js }})'>{{ retry_label }}</button>
+    {% endif %}
+    {% if !secondary_href.is_empty() %}
+      <a href="{{ secondary_href }}" class="btn btn-ghost btn-sm">{{ secondary_label }}</a>
+    {% endif %}
+  </div>
+</div>
+<script>
+  window.consoleReconnect = async function(endpoint, key, id) {
+    try {
+      var body = {};
+      if (key) body[key] = id;
+      await window.consolePost(endpoint, body);
+      window.location.reload();
+    } catch (_) {}
+  };
+</script>

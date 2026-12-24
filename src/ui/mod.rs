@@ -11,6 +11,9 @@
 //! Console UI/UX primitives: Askama `|js` filter and compositional SSR Console Shell (`render_shell`, `render_bare`).
 
 pub mod filters;
+pub mod icons;
+pub mod pages;
 pub mod shell;
 
+pub use pages::{DisconnectedPage, ErrorPage, LoginPage, render_disconnected_page, render_error_page, render_login_page};
 pub use shell::{BareContext, BrandConfig, NavItem, NavbarOperator, ShellContext, render_bare, render_shell};

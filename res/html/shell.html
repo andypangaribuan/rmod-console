@@ -10,7 +10,6 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="/_fw/tailwind.css?v={{ asset_version }}" />
   <link rel="stylesheet" href="/_fw/console.css?v={{ asset_version }}" />
-  {{ head_extra|safe }}
   <script>
     (function(){
       var saved = localStorage.getItem('theme');
@@ -23,6 +22,8 @@
       }
     })();
   </script>
+  <script src="/_fw/console.js?v={{ asset_version }}"></script>
+  {{ head_extra|safe }}
 </head>
 <body class="bg-base-200 text-base-content h-full overflow-hidden">
   <div class="flex flex-col h-full overflow-hidden">
@@ -94,7 +95,6 @@
   <!-- Body-mounted floating tooltip for collapsed sidebar -->
   <div id="sidebar-tooltip" class="sidebar-floating-tooltip" role="tooltip"></div>
 
-  <script src="/_fw/console.js?v={{ asset_version }}"></script>
   {{ scripts_extra|safe }}
 </body>
 </html>

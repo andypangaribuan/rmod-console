@@ -10,7 +10,6 @@
     crossorigin="anonymous" referrerpolicy="no-referrer" />
   <link rel="stylesheet" href="/_fw/tailwind.css?v={{ asset_version }}" />
   <link rel="stylesheet" href="/_fw/console.css?v={{ asset_version }}" />
-  {{ head_extra|safe }}
   <script>
     (function(){
       var saved = localStorage.getItem('theme');
@@ -20,6 +19,8 @@
       document.documentElement.setAttribute('data-theme', t);
     })();
   </script>
+  <script src="/_fw/console.js?v={{ asset_version }}"></script>
+  {{ head_extra|safe }}
 </head>
 <body class="bg-base-200 text-base-content">
   {{ content_html|safe }}
@@ -27,7 +28,6 @@
   <div id="console-aria-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
   <div id="u-popup-box" popover="manual" role="region" aria-label="Notifications"></div>
 
-  <script src="/_fw/console.js?v={{ asset_version }}"></script>
   {{ scripts_extra|safe }}
 </body>
 </html>
