@@ -44,8 +44,8 @@ edition = "2024"
 
 [dependencies]
 # CRITICAL: Match the exact rmod tag pinned inside rmod-console!
-rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0" }
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0" }
 # Optional features: features = ["datastar", "totp"]
 ```
 
@@ -362,7 +362,7 @@ struct OverviewFragment {
 
 | # | Anti-Pattern (WRONG) | Correct Pattern (RIGHT) |
 | :-: | :--- | :--- |
-| 1 | Pinning `rmod = "v1.0.41"` while `rmod-console` pins `rmod = "v1.0.42"` | Pin the **exact same** `rmod` tag in both Cargo manifests (`v1.0.42`). |
+| 1 | Pinning `rmod = "v1.0.42"` while `rmod-console` pins `rmod = "v1.0.47"` | Pin the **exact same** `rmod` tag in both Cargo manifests (`v1.0.47`). |
 | 2 | Putting `var u = {{ url\|js }};` inside a `<script>` block | Use `var u = {{ url\|js_script }};` or HTML `data-url="{{ url }}"` read via `el.dataset.url`. |
 | 3 | Putting `onclick="fn({{ val\|js_script }})"` inside a double-quoted HTML attribute | Use `onclick='fn({{ val\|js }})'` (HTML-escaped `&#34;`). |
 | 4 | Writing `<!DOCTYPE html>` or `#u-popup-box` inside app page templates | Keep app templates as pure content fragments and wrap with `render_shell` / `render_bare`. |

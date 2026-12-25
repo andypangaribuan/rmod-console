@@ -216,6 +216,8 @@ mod tests {
         #[cfg(feature = "datastar")]
         {
             let plain = decompress_once(&DATASTAR_JS_PLAIN, DATASTAR_JS_GZ).unwrap();
+            let text = std::str::from_utf8(&plain).unwrap();
+            assert!(text.starts_with("// Datastar v1.0.5"));
             assert!(plain.len() > 10_000);
         }
     }

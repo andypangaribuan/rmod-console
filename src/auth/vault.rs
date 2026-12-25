@@ -15,7 +15,7 @@ use base64::{Engine, engine::general_purpose::STANDARD};
 use hmac::{Hmac, Mac};
 use rand::RngExt;
 use rmod::util::crypto;
-use sha2::Sha256;
+use sha2::{Digest, Sha256};
 
 type HmacSha256 = Hmac<Sha256>;
 
@@ -32,6 +32,11 @@ fn derive_vault_key(domain_sep: &str, secret: &str) -> Result<[u8; 32], String> 
     Ok(mac.finalize().into_bytes().into())
 }
 
+/// Key derivation of `v1.0.0`, which stored its secrets under the same `enc:v1:` prefix. Only for reading them.
+fn derive_vault_key_v1_0_0(domain_sep: &str, vault_secret: &str) -> [u8; 32] {
+    Sha256::new().chain_update(domain_sep).chain_update(vault_secret).finalize().into()
+}
+
 /// Encrypts `plaintext` with AES-256-GCM using a key derived via `HMAC-SHA256(vault_secret.trim(), domain_sep)`.
 /// Validates `vault_secret` (`>= 32` chars) even when `plaintext` is empty; empty plaintext returns `""`.
 pub fn encrypt_vault_with_key(domain_sep: &str, plaintext: &str, vault_secret: &str) -> Result<String, String> {
@@ -43,7 +48,7 @@ pub fn encrypt_vault_with_key(domain_sep: &str, plaintext: &str, vault_secret: &
     Ok(format!("{}{}", ENC_PREFIX, STANDARD.encode(cipher)))
 }
 
-/// Decrypts an `enc:v1:...` ciphertext previously produced by [`encrypt_vault_with_key`].
+/// Decrypts an `enc:v1:...` ciphertext previously produced by [`encrypt_vault_with_key`], also by the one of `v1.0.0`.
 /// Validates `vault_secret` (`>= 32` chars) before inspecting `stored`; empty `stored` returns `Ok("")`
 /// (callers requiring a mandatory secret should also verify the returned string is non-empty).
 pub fn decrypt_vault_with_key(domain_sep: &str, stored: &str, vault_secret: &str) -> Result<String, String> {
@@ -55,7 +60,8 @@ pub fn decrypt_vault_with_key(domain_sep: &str, stored: &str, vault_secret: &str
         return Err("stored vault secret is missing enc:v1: prefix".to_string());
     };
     let raw = STANDARD.decode(b64).map_err(|_| "invalid vault ciphertext base64".to_string())?;
-    let plain = crypto::decrypt_aead_bytes(&raw, &key)?;
+    let plain = crypto::decrypt_aead_bytes(&raw, &key)
+        .or_else(|err| crypto::decrypt_aead_bytes(&raw, &derive_vault_key_v1_0_0(domain_sep, vault_secret)).map_err(|_| err))?;
     String::from_utf8(plain).map_err(|_| "decrypted vault secret is not valid UTF-8".to_string())
 }
 
@@ -109,5 +115,15 @@ mod tests {
 
         let hex_sec = generate_hex_secret(32);
         assert_eq!(hex_sec.len(), 64);
+    }
+
+    #[test]
+    fn vault_reads_secrets_stored_by_v1_0_0() {
+        let sep = "rmod-console-vault-v1:";
+        let key = "distinct-vault-secret-key-at-least-32-bytes";
+        let stored = "enc:v1:c88VIyr1MHHg2D1X8THfZHFZzPnXtuI9TMgAB4mIiGdvOZEKkqqNHU4=";
+        assert_eq!(decrypt_vault_with_key(sep, stored, key).unwrap(), "pg-secret-pw!");
+        assert!(decrypt_vault_with_key(sep, stored, "wrong-vault-secret-key-at-least-32-bytes").is_err());
+        assert!(decrypt_vault_with_key("other-sep:", stored, key).is_err());
     }
 }

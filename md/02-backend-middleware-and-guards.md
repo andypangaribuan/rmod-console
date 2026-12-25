@@ -23,7 +23,7 @@ In `rmod::fuse::Fuse`, `defer` executes **before** `FuseRContext::res_handle` co
 | `self-hosted-daisyui` | `datastar` | `DEFAULT_CONSOLE_CSP` Constant | External Domains | `'unsafe-eval'` |
 | :---: | :---: | :--- | :--- | :---: |
 | Enabled | Disabled | `DEFAULT_CONSOLE_CSP_STRICT` | None (`'self'` only) | No |
-| Enabled | Enabled | `DEFAULT_CONSOLE_CSP_STRICT_DATASTAR` | None (`'self'` only) | Yes *(required by Datastar v1.0.1 `Function(...)`)* |
+| Enabled | Enabled | `DEFAULT_CONSOLE_CSP_STRICT_DATASTAR` | None (`'self'` only) | Yes *(required by Datastar v1.0.5 `Function(...)`)* |
 | Disabled | Disabled | `DEFAULT_CONSOLE_CSP_CDN` | `https://cdn.jsdelivr.net` (style/font) | No |
 | Disabled | Enabled | `DEFAULT_CONSOLE_CSP_CDN_DATASTAR` | `https://cdn.jsdelivr.net` (style/font) | Yes |
 

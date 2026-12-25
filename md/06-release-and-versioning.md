@@ -62,8 +62,8 @@ Whenever public APIs, security invariants, Cargo features, CSS tokens, or the pi
 
 1. Update `rmod-console` (and `rmod` if bumped) to the matching release tag in the consumer's `Cargo.toml`:
    ```toml
-   rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0" }
+   rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0" }
    ```
 2. Run the consumer's `./.taskfile check && ./.taskfile test` and verify zero Clippy warnings and green release builds.
 3. Review the GitHub Release notes for any new recommended helpers (e.g., `verify_callback_and_exchange`, `html_with_cookies`, `|js_script`, `.console-card`/`.console-table`).

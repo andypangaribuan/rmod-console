@@ -22,6 +22,7 @@ Used to encrypt console-at-rest secrets (e.g., remote database passwords, bot to
 
 - **Format:** `enc:v1:<standard-base64(nonce || ciphertext || gcm_tag)>`
 - **Key Derivation:** `HMAC-SHA256(key = vault_secret.trim(), msg = domain_sep)` -> 32-byte AES-256-GCM key.
+- **Secrets Stored by `v1.0.0`:** That release derived the key as `SHA-256(domain_sep || vault_secret)` under the same `enc:v1:` prefix. `decrypt_vault_with_key` still reads them; new secrets always use the HMAC key, so `v1.0.0` cannot read them after a rollback.
 - **Mandatory Startup Guard:** Call `validate_distinct_secrets(&jwt_secret, &vault_secret_key)?` during boot to enforce both secrets are `>= 32` chars and distinct.
 - **Minimum Key Strength Enforced on Every Call:** Both `encrypt_vault_with_key` and `decrypt_vault_with_key` reject `vault_secret.trim().len() < 32` **before** inspecting plaintext/ciphertext (eliminating zero-entropy key derivation bugs).
 - **Empty Values:** `encrypt_vault_with_key(sep, "", valid_key)` returns `Ok("")` and `decrypt_vault_with_key(sep, "", valid_key)` returns `Ok("")`. Callers requiring a non-empty secret (such as a mandatory bot token) MUST explicitly check `.is_empty()`.

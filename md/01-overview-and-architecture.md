@@ -68,7 +68,7 @@ rmod-console/
 │   │   └── console.js          # Client UI runtime (theme, sidebar, toasts, consolePost, refreshZones, dialog polyfill)
 │   ├── vendor/
 │   │   ├── daisyui.min.css.gz  # Self-hosted SRI-verified DaisyUI v4.12.10 (171 KB gzipped / 2.93 MB plain)
-│   │   └── datastar.js.gz      # Optional SRI-verified Datastar v1.0.1 (13 KB gzipped)
+│   │   └── datastar.js.gz      # Optional SRI-verified Datastar v1.0.5 (14 KB gzipped)
 │   └── html/
 │       ├── shell.html          # Full workspace shell (48px navbar + collapsible sidebar + main + top-layer toast)
 │       ├── bare.html           # Minimal centered shell (login, 403, 404, 500)
@@ -114,22 +114,22 @@ rmod-console/
 | `twofa-mattermost` | **Yes** | `reqwest` | `auth::mattermost`, `guard::ssrf::{SsrfReqwestResolver, PolicySsrfResolver, build_ssrf_http_client*}` |
 | `ui-shell` | **Yes** | *(none)* | `assets::*` (`/_fw/{tailwind.css,console.css,console.js}`), `ui::{filters, icons, shell, pages}` |
 | `self-hosted-daisyui` | **Yes** | `ui-shell`, `flate2` | `/_fw/daisyui.min.css` embedded gzipped DaisyUI `v4.12.10` + zero-CDN strict `'self'` default CSP |
-| `datastar` | No | `ui-shell`, `flate2` | `/_fw/datastar.js` embedded gzipped Datastar `v1.0.1`, `<script type="module">` tag in `shell.html`/`bare.html`, automatic `'unsafe-eval'` CSP support |
+| `datastar` | No | `ui-shell`, `flate2` | `/_fw/datastar.js` embedded gzipped Datastar `v1.0.5`, `<script type="module">` tag in `shell.html`/`bare.html`, automatic `'unsafe-eval'` CSP support |
 | `totp` | No | `sha1`, `qrcode` | `auth::totp` (RFC 6238 TOTP, `otpauth://` URI, inline SVG QR rendering) |
 
 ### Recommended Feature Profiles
 
 1. **Standard Zero-CDN Console (`bastiq-console`):**
    ```toml
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0" }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0" }
    ```
 2. **Reactive Datastar + Authenticator TOTP Console (`supervise-web`):**
    ```toml
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0", features = ["datastar", "totp"] }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0", features = ["datastar", "totp"] }
    ```
 3. **Minimal Backend Auth/Security Core (no HTML/UI):**
    ```toml
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0", default-features = false, features = ["oauth-google", "totp"] }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0", default-features = false, features = ["oauth-google", "totp"] }
    ```
 
 ---
@@ -141,9 +141,9 @@ rmod-console/
 - **DaisyUI `v4.12.10` (`res/vendor/daisyui.min.css.gz`):**
   - Compressed size: `174 KB` (`2.93 MB` uncompressed).
   - Verified SHA-384 SRI digest: `sha384-yxrQVVFFRZdq4Z/YbeTDzSYbn1W6VnVonm2vAgnxtxUMehcccE4k2NufOz2tJnOe`.
-- **Datastar `v1.0.1` (`res/vendor/datastar.js.gz`):**
-  - Compressed size: `13 KB`.
-  - Verified SHA-384 SRI digest: `sha384-dWn5jta+MrFAhwrzi4llarDQkaQE0zW2lreXrV0yK15W0A7TrtfGyIyji04PLUY7`.
+- **Datastar `v1.0.5` (`res/vendor/datastar.js.gz`):**
+  - Compressed size: `14 KB` (`35.7 KB` uncompressed).
+  - Verified SHA-384 SRI digest: `sha384-I5ZBss7tGk4woQRId7UUph5fK/sRNd610VQSd68g7pwCBr4VnUB9GwSvBez2roGF`.
 - **RFC 9110 §12.5.3 Negotiation (`src/assets/mod.rs`):**
   - Parses `Accept-Encoding` quality values (`q=0` explicitly disables gzip; supports `gzip` and `x-gzip`).
   - Clients accepting gzip receive zero-copy static `&'static [u8]` compressed bytes with `Content-Encoding: gzip`, `Vary: Accept-Encoding`, and `Cache-Control: public, max-age=86400`.

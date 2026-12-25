@@ -14,11 +14,11 @@ Shared **Rust 2024** web console framework built on top of [`rmod`](https://gith
 
 Any developer building a new internal web console can point their AI coding agent (Antigravity, Claude Code, Cursor, Codex, etc.) at this repository with a single prompt:
 
-> *"Build a new Rust 2024 web console using `https://github.com/andypangaribuan/rmod-console`. Read `AGENTS.md`, `md/README.md`, and `md/05-implementation-blueprint-for-agents.md` first, match its pinned `rmod` tag (`v1.0.42`), follow all 12 anti-patterns rules, and verify with `cargo clippy --all-targets -- -D warnings` and `cargo test`."*
+> *"Build a new Rust 2024 web console using `https://github.com/andypangaribuan/rmod-console`. Read `AGENTS.md`, `md/README.md`, and `md/05-implementation-blueprint-for-agents.md` first, match its pinned `rmod` tag (`v1.0.47`), follow all 12 anti-patterns rules, and verify with `cargo clippy --all-targets -- -D warnings` and `cargo test`."*
 
 ## Highlights
 
-- **Zero Node.js & Zero External CDN (Default):** Self-hosts SRI-verified DaisyUI `v4.12.10` (`174 KB` gzipped) and optional Datastar `v1.0.1` (`13 KB` gzipped) inside the Rust binary with RFC 9110 `Accept-Encoding: gzip` quality negotiation, `OnceLock`-cached decompression, and strict `'self'`-only default CSP (`'unsafe-eval'` auto-enabled only when `feature = "datastar"` is active).
+- **Zero Node.js & Zero External CDN (Default):** Self-hosts SRI-verified DaisyUI `v4.12.10` (`174 KB` gzipped) and optional Datastar `v1.0.5` (`14 KB` gzipped) inside the Rust binary with RFC 9110 `Accept-Encoding: gzip` quality negotiation, `OnceLock`-cached decompression, and strict `'self'`-only default CSP (`'unsafe-eval'` auto-enabled only when `feature = "datastar"` is active).
 - **Compositional Askama SSR Shell (`ui` + `assets`):** Locked `48px` node-tinted navbar with true WCAG 2.1 contrast foreground & adaptive light/dark chrome, collapsible `180px` ↔ `45px` sticky sidebar with hover/focus floating tooltips, `"dark" | "light" | "system"` FOUC-free theme toggle, Top-Layer `popover="manual"` toasts (`showPopup`), delegated `<dialog closedby="any">` polyfill, hardened `consolePost` & `[data-refresh-zone]` polling, column visibility persistence, dual-context `|js` (HTML attr) & `|js_script` (`<script>`) filters, 13 inline SVG icons, and built-in Login/2FA (OTP & TOTP-only), Disconnected, and Error pages.
 - **Hardened Security & Auth (`middleware`, `auth`, `guard`):**
   - Global security headers (`CSP` on both `FuseHtml` and pre-built HTML responses, `X-Frame-Options: DENY`, `nosniff`, `Referrer-Policy`, `no-store`, optional HSTS), `html_with_cookies` / `redirect_with_cookies` / `json_with_cookies` helpers, hardened Same-Origin CSRF, and saturating-CAS fixed-window rate limiting (`check()` & `allow()`).
@@ -30,14 +30,14 @@ Any developer building a new internal web console can point their AI coding agen
 ```toml
 [dependencies]
 # CRITICAL: Match the exact `rmod` tag pinned by `rmod-console`
-rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0" }
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0" }
 ```
 
 Enable optional features as needed (`datastar`, `totp`):
 
 ```toml
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0", features = ["datastar", "totp"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0", features = ["datastar", "totp"] }
 ```
 
 Try the included runnable starter console:

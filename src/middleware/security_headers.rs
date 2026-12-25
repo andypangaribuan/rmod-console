@@ -27,13 +27,13 @@ use std::sync::Arc;
 /// Zero-CDN strict CSP used when `self-hosted-daisyui` is active and `datastar` is disabled (default).
 pub const DEFAULT_CONSOLE_CSP_STRICT: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
-/// Zero-CDN CSP for `self-hosted-daisyui` + `datastar` (Datastar v1.0.1 compiles reactive expressions via `Function(...)`).
+/// Zero-CDN CSP for `self-hosted-daisyui` + `datastar` (Datastar v1.0.5 compiles reactive expressions via `Function(...)`).
 pub const DEFAULT_CONSOLE_CSP_STRICT_DATASTAR: &str = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
 /// CSP allowing SRI-pinned jsDelivr CSS/fonts when `self-hosted-daisyui` is disabled.
 pub const DEFAULT_CONSOLE_CSP_CDN: &str = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
-/// CSP for jsDelivr DaisyUI + `datastar` (`'unsafe-eval'` required for Datastar v1.0.1 expressions).
+/// CSP for jsDelivr DaisyUI + `datastar` (`'unsafe-eval'` required for Datastar v1.0.5 expressions).
 pub const DEFAULT_CONSOLE_CSP_CDN_DATASTAR: &str = "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; img-src 'self' data:; font-src 'self' https://cdn.jsdelivr.net; object-src 'none'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'";
 
 /// Active default CSP matched automatically to the enabled `self-hosted-daisyui` and `datastar` features.

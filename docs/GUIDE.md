@@ -14,23 +14,23 @@ For full AI-agent specifications, read [`md/README.md`](../md/README.md) (`01`�
 | `twofa-mattermost` | Yes | Self-hosted Mattermost Bot DM sender (`@username`, `email`, or 26-char ID) with cached `/users/me` and SSRF DNS resolver |
 | `ui-shell` | Yes | Compositional Askama SSR Console Shell (`render_shell`, `render_bare`, `render_login_page`, `render_disconnected_page`, `render_error_page`), inline SVG `icons`, Askama `|js` & `|js_script` filters, `/_fw/tailwind.css`, `/_fw/console.css`, `/_fw/console.js` |
 | `self-hosted-daisyui` | Yes | Embeds gzipped SRI-verified DaisyUI `v4.12.10` (`174 KB` gz / `2.93 MB` plain) served at `/_fw/daisyui.min.css` — **zero external CDN**, strict `'self'`-only default CSP |
-| `datastar` | No | Embeds gzipped SRI-verified Datastar `v1.0.1` (`13 KB` gz) served at `/_fw/datastar.js`, auto-loaded by `shell.html` / `bare.html`, and auto-adds `'unsafe-eval'` to `DEFAULT_CONSOLE_CSP` |
+| `datastar` | No | Embeds gzipped SRI-verified Datastar `v1.0.5` (`14 KB` gz) served at `/_fw/datastar.js`, auto-loaded by `shell.html` / `bare.html`, and auto-adds `'unsafe-eval'` to `DEFAULT_CONSOLE_CSP` |
 | `totp` | No | RFC 6238 6-digit TOTP (`HMAC-SHA1`, 30s period, `±1` step drift, atomic monotonic replay cache + `verify_totp_step` for multi-replica SQL) + `otpauth://` URI + SVG QR renderer |
 
 ### Minimal / Custom Feature Combinations
 ```toml
 # Standard console (zero-CDN DaisyUI + Google OAuth + Mattermost 2FA + UI shell)
-rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.42" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0" }
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0" }
 
 # Console with Datastar SSE + TOTP Authenticator QR (e.g., Supervise-style console)
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0", features = ["datastar", "totp"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0", features = ["datastar", "totp"] }
 
 # Backend security & auth core only (no HTML shell / CSS)
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.0.0", default-features = false, features = ["oauth-google"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0", default-features = false, features = ["oauth-google"] }
 ```
 
-> **Important Cargo Unification Rule:** Ensure your app's `rmod` git tag matches the exact `rmod` tag pinned by `rmod-console` (`v1.0.42`).
+> **Important Cargo Unification Rule:** Ensure your app's `rmod` git tag matches the exact `rmod` tag pinned by `rmod-console` (`v1.0.47`).
 >
 > **Important `clog` Operational Rule:** Always add `"/_fw/"` to your `rmod::clog` `exclusion_routes` so static framework CSS/JS bundles (`daisyui.min.css`) are never buffered and shipped to ClickHouse.
 
