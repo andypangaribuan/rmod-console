@@ -31,13 +31,13 @@ Any developer building a new internal web console can point their AI coding agen
 [dependencies]
 # CRITICAL: Match the exact `rmod` tag pinned by `rmod-console`
 rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1" }
 ```
 
 Enable optional features as needed (`datastar`, `totp`):
 
 ```toml
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.0", features = ["datastar", "totp"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1", features = ["datastar", "totp"] }
 ```
 
 Try the included runnable starter console:
