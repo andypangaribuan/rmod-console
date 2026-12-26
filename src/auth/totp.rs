@@ -12,7 +12,7 @@
 //! `otpauth://` provisioning URI builder, accessible SVG QR rendering, constant-time verification
 //! across `±1` clock step, and atomic monotonic replay protection.
 
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use moka::sync::Cache;
 use qrcode::{QrCode, render::svg};
 use rand::RngExt;

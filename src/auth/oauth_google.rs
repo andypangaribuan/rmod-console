@@ -14,16 +14,15 @@
 
 use crate::guard::{redirect::sanitize_redirect, ssrf::build_ssrf_http_client};
 use base64::{Engine, engine::general_purpose::URL_SAFE_NO_PAD};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use moka::future::Cache;
 use percent_encoding::{NON_ALPHANUMERIC, utf8_percent_encode};
 use rand::RngExt;
 use rmod::{Deserialize, Serialize, json, time, util::crypto};
 use rsa::{
-    BigUint, RsaPublicKey,
+    BoxedUint, PublicKey,
     pkcs1v15::{Signature, VerifyingKey},
     signature::Verifier,
-    traits::PublicKeyParts,
 };
 use sha2::{Digest, Sha256};
 use std::{
@@ -155,7 +154,7 @@ struct IdClaims {
 }
 
 static HTTP: OnceLock<reqwest::Client> = OnceLock::new();
-static JWKS: OnceLock<Cache<String, HashMap<String, RsaPublicKey>>> = OnceLock::new();
+static JWKS: OnceLock<Cache<String, HashMap<String, PublicKey>>> = OnceLock::new();
 static JWKS_FORCE_LOCK: OnceLock<rmod::tokio::sync::Mutex<Option<Instant>>> = OnceLock::new();
 
 fn http() -> &'static reqwest::Client {
@@ -164,7 +163,7 @@ fn http() -> &'static reqwest::Client {
     })
 }
 
-fn jwks_cache() -> &'static Cache<String, HashMap<String, RsaPublicKey>> {
+fn jwks_cache() -> &'static Cache<String, HashMap<String, PublicKey>> {
     JWKS.get_or_init(|| Cache::builder().max_capacity(4).time_to_live(Duration::from_secs(3_600)).build())
 }
 
@@ -326,7 +325,7 @@ pub async fn exchange_and_verify(
     verify_google_id_token(&id_token, cfg.client_id.trim(), &state.nonce).await
 }
 
-async fn fetch_jwks_from_google() -> Result<HashMap<String, RsaPublicKey>, String> {
+async fn fetch_jwks_from_google() -> Result<HashMap<String, PublicKey>, String> {
     let resp = http().get(GOOGLE_JWKS_URL).send().await.map_err(|e| format!("fetch Google JWKS: {}", e))?;
     if !resp.status().is_success() {
         return Err(format!("Google JWKS HTTP {}", resp.status().as_u16()));
@@ -343,9 +342,9 @@ async fn fetch_jwks_from_google() -> Result<HashMap<String, RsaPublicKey>, Strin
         let (Ok(nb), Ok(eb)) = (URL_SAFE_NO_PAD.decode(n_b64), URL_SAFE_NO_PAD.decode(e_b64)) else {
             continue;
         };
-        if let Ok(pk) = RsaPublicKey::new(BigUint::from_bytes_be(&nb), BigUint::from_bytes_be(&eb))
-            && pk.size() >= 256
-        {
+        let n = BoxedUint::from_be_slice_vartime(&nb);
+        let e = BoxedUint::from_be_slice_vartime(&eb);
+        if let Ok(pk) = PublicKey::new_with_size_limits(n, e, 2048..=PublicKey::MAX_SIZE) {
             keys.insert(k.kid, pk);
         }
     }
@@ -355,7 +354,7 @@ async fn fetch_jwks_from_google() -> Result<HashMap<String, RsaPublicKey>, Strin
     Ok(keys)
 }
 
-async fn fetch_jwks(force: bool) -> Result<HashMap<String, RsaPublicKey>, String> {
+async fn fetch_jwks(force: bool) -> Result<HashMap<String, PublicKey>, String> {
     const K: &str = "google_jwks";
     if !force {
         return jwks_cache().try_get_with(K.to_string(), fetch_jwks_from_google()).await.map_err(|e| (*e).clone());

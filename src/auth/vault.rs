@@ -12,7 +12,7 @@
 //! CSPRNG hex secret generation, and distinct `JWT_SECRET` / `VAULT_SECRET_KEY` validation.
 
 use base64::{Engine, engine::general_purpose::STANDARD};
-use hmac::{Hmac, Mac};
+use hmac::{Hmac, KeyInit, Mac};
 use rand::RngExt;
 use rmod::util::crypto;
 use sha2::{Digest, Sha256};
