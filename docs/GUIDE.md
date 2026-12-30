@@ -21,13 +21,13 @@ For full AI-agent specifications, read [`md/README.md`](../md/README.md) (`01`â€
 ```toml
 # Standard console (zero-CDN DaisyUI + Google OAuth + Mattermost 2FA + UI shell)
 rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.48" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2" }
 
 # Console with Datastar SSE + TOTP Authenticator QR (e.g., Supervise-style console)
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1", features = ["datastar", "totp"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2", features = ["datastar", "totp"] }
 
 # Backend security & auth core only (no HTML shell / CSS)
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1", default-features = false, features = ["oauth-google"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2", default-features = false, features = ["oauth-google"] }
 ```
 
 > **Important Cargo Unification Rule:** Ensure your app's `rmod` git tag matches the exact `rmod` tag pinned by `rmod-console` (`v1.0.48`).

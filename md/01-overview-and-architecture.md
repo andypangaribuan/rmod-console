@@ -121,15 +121,15 @@ rmod-console/
 
 1. **Standard Zero-CDN Console (`bastiq-console`):**
    ```toml
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1" }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2" }
    ```
 2. **Reactive Datastar + Authenticator TOTP Console (`supervise-web`):**
    ```toml
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1", features = ["datastar", "totp"] }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2", features = ["datastar", "totp"] }
    ```
 3. **Minimal Backend Auth/Security Core (no HTML/UI):**
    ```toml
-   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1", default-features = false, features = ["oauth-google", "totp"] }
+   rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2", default-features = false, features = ["oauth-google", "totp"] }
    ```
 
 ---
