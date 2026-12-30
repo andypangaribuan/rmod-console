@@ -29,7 +29,7 @@ Whether you are an AI agent **building a brand-new web console that consumes `rm
 Follow this exact sequence to integrate `rmod-console` cleanly with zero defects:
 
 1. **Read** [md/README.md](./md/README.md) and [md/05-implementation-blueprint-for-agents.md](./md/05-implementation-blueprint-for-agents.md) before generating files.
-2. **Pin Matching Git Tags in `Cargo.toml`:** Pin `rmod` to the **exact same tag** used by `rmod-console` (`rmod` `v1.0.48` for `rmod-console` `v1.2.x`), plus optional features (`features = ["datastar", "totp"]`) if needed.
+2. **Pin Matching Git Tags in `Cargo.toml`:** Pin `rmod` to the **exact same tag** used by `rmod-console` (`rmod` `v1.0.49` for `rmod-console` `v1.1.3+`), plus optional features (`features = ["datastar", "totp"]`) if needed.
 3. **Wire Global Plumbing First:**
    - Mount `/_fw/*` assets via `rmod_console::assets::mount_framework_assets(fuse, defer as FuseHandler)`.
    - Exclude `"/_fw/"` and `"/healthz"` from `rmod::clog` `exclusion_routes` (prevents shipping 2.93 MB uncompressed CSS to ClickHouse).

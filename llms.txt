@@ -20,7 +20,7 @@
 - [docs/rmod-console-guide.pdf](docs/rmod-console-guide.pdf): Printable 6-page Developer & AI-Agent Reference Guide
 
 ## Critical Invariants (Read Before Writing Code)
-1. Exact `rmod` git-tag unification: pin the exact same `rmod` tag (`v1.0.48`) in your app's `Cargo.toml` as `rmod-console`.
+1. Exact `rmod` git-tag unification: pin the exact same `rmod` tag (`v1.0.49`) in your app's `Cargo.toml` as `rmod-console`.
 2. Exclude `"/_fw/"` from `rmod::clog` `exclusion_routes` so 2.93 MB plain DaisyUI CSS is never logged to ClickHouse.
 3. Askama filters: use `|js` ONLY inside HTML event attributes (`onclick='fn({{ x|js }})'`); inside `<script>`, use `|js_script` or HTML `data-*` attributes (never `|js`, which emits `&#34;` SyntaxError).
 4. Always run `guard::ssrf::validate_http_url_ssrf` before `reqwest` (IP literals bypass custom DNS resolvers).

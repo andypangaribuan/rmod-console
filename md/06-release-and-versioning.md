@@ -62,7 +62,7 @@ Whenever public APIs, security invariants, Cargo features, CSS tokens, or the pi
 
 1. Update `rmod-console` (and `rmod` if bumped) to the matching release tag in the consumer's `Cargo.toml`:
    ```toml
-   rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.48" }
+   rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.49" }
    rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2" }
    ```
 2. Run the consumer's `./.taskfile check && ./.taskfile test` and verify zero Clippy warnings and green release builds.
