@@ -27,13 +27,13 @@ Printable PDF reference: [`docs/rmod-console-guide.pdf`](../docs/rmod-console-gu
 [dependencies]
 # CRITICAL: App's `rmod` tag MUST match the exact `rmod` tag pinned by `rmod-console`!
 rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.49" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.3" }
 ```
 
 With optional features (`datastar` for SSE reactive islands, `totp` for Authenticator app QR 2FA):
 
 ```toml
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2", features = ["datastar", "totp"] }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.3", features = ["datastar", "totp"] }
 ```
 
 ---

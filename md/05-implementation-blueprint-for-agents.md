@@ -45,7 +45,7 @@ edition = "2024"
 [dependencies]
 # CRITICAL: Match the exact rmod tag pinned inside rmod-console!
 rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.49" }
-rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.2" }
+rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.3" }
 # Optional features: features = ["datastar", "totp"]
 ```
 
