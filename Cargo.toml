@@ -16,8 +16,8 @@ self-hosted-daisyui = ["ui-shell", "dep:flate2"]
 datastar = ["ui-shell", "dep:flate2"]
 
 [dependencies]
-# Pinned to published rmod v1.0.47
-rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+# Pinned to published rmod v1.0.48
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.48" }
 # rmod = { path = "../rmod" }
 
 base64 = "0.23.1"

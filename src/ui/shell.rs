@@ -56,15 +56,37 @@ pub struct NavItem {
     /// Non-SVG or script-bearing payloads are stripped automatically by [`render_shell`].
     pub icon_svg: String,
     pub divider_before: bool,
+    /// Optional uppercase group heading rendered above this item (e.g., `"NODE"`, `"DOMAIN"`, `"CONSOLE"`).
+    pub section_title: String,
+    /// Optional secondary scope context pill rendered beneath `section_title` (e.g., active node or domain).
+    pub section_subtitle: String,
 }
 
 impl NavItem {
     pub fn new(id: impl Into<String>, href: impl Into<String>, label: impl Into<String>, icon_svg: impl Into<String>) -> Self {
-        Self { id: id.into(), href: href.into(), label: label.into(), icon_svg: icon_svg.into(), divider_before: false }
+        Self {
+            id: id.into(),
+            href: href.into(),
+            label: label.into(),
+            icon_svg: icon_svg.into(),
+            divider_before: false,
+            section_title: String::new(),
+            section_subtitle: String::new(),
+        }
     }
 
     pub fn with_divider(mut self) -> Self {
         self.divider_before = true;
+        self
+    }
+
+    pub fn with_section(mut self, title: impl Into<String>) -> Self {
+        self.section_title = title.into();
+        self
+    }
+
+    pub fn with_section_subtitle(mut self, subtitle: impl Into<String>) -> Self {
+        self.section_subtitle = subtitle.into();
         self
     }
 }
@@ -264,6 +286,8 @@ struct SafeNavItem<'a> {
     label: &'a str,
     icon_svg: String,
     divider_before: bool,
+    section_title: &'a str,
+    section_subtitle: &'a str,
 }
 
 #[derive(Template)]
@@ -327,6 +351,8 @@ pub fn render_shell(ctx: &ShellContext, content_html: impl Into<String>) -> Resu
             label: &item.label,
             icon_svg: sanitize_inline_svg(&item.icon_svg),
             divider_before: item.divider_before,
+            section_title: item.section_title.trim(),
+            section_subtitle: item.section_subtitle.trim(),
         })
         .collect();
 
@@ -387,8 +413,13 @@ mod tests {
                 .operator(NavbarOperator::new("ops@example.com", "owner").logout_action("javascript:evil()"))
                 .asset_version("1.0.1")
                 .nav_items(vec![
-                    NavItem::new("overview", "/overview", "Overview", "<svg><rect/></svg>"),
-                    NavItem::new("evil", "javascript:alert(2)", "Evil", "<svg onload='alert(1)'></svg>"),
+                    NavItem::new("overview", "/overview", "Overview", "<svg><rect/></svg>")
+                        .with_section("NODE")
+                        .with_section_subtitle("p2 kubernetes"),
+                    NavItem::new("evil", "javascript:alert(2)", "Evil", "<svg onload='alert(1)'></svg>")
+                        .with_divider()
+                        .with_section("DOMAIN")
+                        .with_section_subtitle("<script>x</script>"),
                 ]);
 
         let html = render_shell(&ctx, "<h1>Hello</h1>").unwrap();
@@ -398,6 +429,10 @@ mod tests {
         assert!(html.contains("ops@example.com"));
         assert!(html.contains("/_fw/console.js?v=1.0.1"));
         assert!(html.contains("<h1>Hello</h1>"));
+        assert!(html.contains("sidebar-section-title\">NODE</div>"));
+        assert!(html.contains("sidebar-section-sub\" title=\"p2 kubernetes\">p2 kubernetes</div>"));
+        assert!(html.contains("aria-current=\"page\""));
+        assert!(!html.contains("<script>x</script>"));
         assert!(!html.contains("javascript:alert"));
         assert!(!html.contains("javascript:evil"));
         assert!(!html.contains("onload="));

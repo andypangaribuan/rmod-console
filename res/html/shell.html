@@ -87,7 +87,15 @@
             {% if item.divider_before %}
               <div class="sidebar-divider"></div>
             {% endif %}
-            <a href="{{ item.href }}" class="sidebar-link {% if item.id == active_nav %}active{% endif %}" data-tip="{{ item.label }}">
+            {% if !item.section_title.is_empty() %}
+              <div class="sidebar-section">
+                <div class="sidebar-section-title">{{ item.section_title }}</div>
+                {% if !item.section_subtitle.is_empty() %}
+                  <div class="sidebar-section-sub" title="{{ item.section_subtitle }}">{{ item.section_subtitle }}</div>
+                {% endif %}
+              </div>
+            {% endif %}
+            <a href="{{ item.href }}" class="sidebar-link {% if item.id == active_nav %}active{% endif %}" {% if item.id == active_nav %}aria-current="page"{% endif %} data-tip="{{ item.label }}">
               {{ item.icon_svg|safe }}
               <span class="sidebar-label">{{ item.label }}</span>
             </a>

@@ -26,7 +26,7 @@ Printable PDF reference: [`docs/rmod-console-guide.pdf`](../docs/rmod-console-gu
 ```toml
 [dependencies]
 # CRITICAL: App's `rmod` tag MUST match the exact `rmod` tag pinned by `rmod-console`!
-rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.48" }
 rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1" }
 ```
 
@@ -40,7 +40,7 @@ rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = 
 
 ## Non-Negotiable Rules for Consuming Apps
 
-1. **Exact `rmod` Tag Unification:** Because `rmod-console` exposes `rmod::fuse::Fuse` and `rmod::fuse::FuseRContext` in public function signatures, every consumer MUST pin the **exact same** `rmod` git tag as `rmod-console` (`v1.0.47` for `rmod-console v1.1.x`). Mismatched tags cause Cargo to compile two incompatible `rmod` crate graphs.
+1. **Exact `rmod` Tag Unification:** Because `rmod-console` exposes `rmod::fuse::Fuse` and `rmod::fuse::FuseRContext` in public function signatures, every consumer MUST pin the **exact same** `rmod` git tag as `rmod-console` (`v1.0.48` for `rmod-console v1.2.x`). Mismatched tags cause Cargo to compile two incompatible `rmod` crate graphs.
 2. **Exclude `"/_fw/"` from `clog` Logging:** `mount_framework_assets` registers `/_fw/*` on `rmod::fuse::Fuse`. Always include `"/_fw/"` in `clog`'s `exclusion_routes` so `rmod` does not buffer and ship `daisyui.min.css` (`2.93 MB` uncompressed) to ClickHouse on every non-gzip fetch.
 3. **Never Use `|js` Inside `<script>` Tags:** `rmod_console::ui::filters::js` returns `String` (Askama HTML-escapes `"` to `&#34;`) and is **strictly for HTML event attributes** (`onclick='fn({{ x|js }})'`). Inside `<script>` tags, always use `|js_script` (returns `Safe<String>`) or HTML `data-*` attributes read via `el.dataset.*`.
 4. **Always Validate Dynamic URLs Before `reqwest`:** `build_ssrf_http_client` enforces post-DNS SSRF blocking via `SsrfReqwestResolver`, but `reqwest`/`hyper` bypasses DNS resolvers for direct IP literals (`http://169.254.169.254/`). Always call `validate_http_url_ssrf(...)` before issuing outbound requests to dynamic URLs.

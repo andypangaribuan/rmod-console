@@ -14,7 +14,7 @@ Shared **Rust 2024** web console framework built on top of [`rmod`](https://gith
 
 Any developer building a new internal web console can point their AI coding agent (Antigravity, Claude Code, Cursor, Codex, etc.) at this repository with a single prompt:
 
-> *"Build a new Rust 2024 web console using `https://github.com/andypangaribuan/rmod-console`. Read `AGENTS.md`, `md/README.md`, and `md/05-implementation-blueprint-for-agents.md` first, match its pinned `rmod` tag (`v1.0.47`), follow all 12 anti-patterns rules, and verify with `cargo clippy --all-targets -- -D warnings` and `cargo test`."*
+> *"Build a new Rust 2024 web console using `https://github.com/andypangaribuan/rmod-console`. Read `AGENTS.md`, `md/README.md`, and `md/05-implementation-blueprint-for-agents.md` first, match its pinned `rmod` tag (`v1.0.48`), follow all 12 anti-patterns rules, and verify with `cargo clippy --all-targets -- -D warnings` and `cargo test`."*
 
 ## Highlights
 
@@ -30,7 +30,7 @@ Any developer building a new internal web console can point their AI coding agen
 ```toml
 [dependencies]
 # CRITICAL: Match the exact `rmod` tag pinned by `rmod-console`
-rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.47" }
+rmod = { git = "https://github.com/andypangaribuan/rmod", tag = "v1.0.48" }
 rmod-console = { git = "https://github.com/andypangaribuan/rmod-console", tag = "v1.1.1" }
 ```
 

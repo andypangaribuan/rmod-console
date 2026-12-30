@@ -26,9 +26,13 @@ let shell = ShellContext::new(
     .navbar_controls(controls_html) // Optional Askama-rendered <select class="nav-ctx-select"> controls
     .operator(NavbarOperator::new(op.email, op.role).logout_action("/logout"))
     .nav_items(vec![
-        NavItem::new("overview", "/overview", "Overview", icons::OVERVIEW),
+        NavItem::new("overview", "/overview", "Overview", icons::OVERVIEW)
+            .with_section("NODE")
+            .with_section_subtitle("prod-node-01"),
         NavItem::new("routes", "/routes", "Routes", icons::ROUTES),
-        NavItem::new("settings", "/settings", "Settings", icons::SETTINGS).with_divider(),
+        NavItem::new("settings", "/settings", "Settings", icons::SETTINGS)
+            .with_divider()
+            .with_section("CONSOLE"),
     ])
     .head_extra("")               // Trusted static <link>/<style> only
     .scripts_extra("")            // Trusted static <script> only
